@@ -240,7 +240,8 @@ class PagesTest extends TestCase
     }
 
     /**
-     * Verifies that outside local and tests, a Host other than APP_URL's is refused
+     * Verifies that outside local and tests, a Host other than APP_URL's,
+     * subdomains included, is refused
      * instead of being echoed into the published absolute URLs.
      */
     public function test_foreign_host_is_refused_in_production(): void
@@ -249,6 +250,7 @@ class PagesTest extends TestCase
         config(['app.url' => 'https://md2spip.test']);
 
         $this->get('https://evil.example.net/sitemap.xml')->assertStatus(400);
+        $this->get('https://evil.md2spip.test/sitemap.xml')->assertStatus(400);
 
         $response = $this->get('https://md2spip.test/sitemap.xml');
 
