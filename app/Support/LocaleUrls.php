@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use App\Http\Controllers\StatsController;
 use Illuminate\Support\Facades\Route;
 
 /**
@@ -29,26 +28,12 @@ final class LocaleUrls
 
     public static function alternateFr(): string
     {
-        return route(self::baseRouteName(), self::keptQuery());
+        return route(self::baseRouteName());
     }
 
     public static function alternateEn(): string
     {
-        return route('en.'.self::baseRouteName(), self::keptQuery());
-    }
-
-    /**
-     * The stats period survives a language switch.
-     *
-     * @return array<string, string>
-     */
-    private static function keptQuery(): array
-    {
-        $days = request()->integer('days');
-
-        return self::baseRouteName() === 'stats' && in_array($days, StatsController::PERIODS, true)
-            ? ['days' => (string) $days]
-            : [];
+        return route('en.'.self::baseRouteName());
     }
 
     public static function current(): string

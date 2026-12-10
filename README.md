@@ -114,7 +114,7 @@ Your text is sent to the server to be converted, but it is never stored nor logg
 for the duration of the request. Your browser keeps a copy in localStorage so you don't lose it on navigation, and drops it 7 days after the last edit.
 
 The server stores anonymous aggregate counters only, with no IP address and no content: visits, conversions,
-copies, a character total and API conversions, grouped by day. They are public on the `/stats` page and as JSON on `/stats.json`. IP addresses are used as
+copies, a character total and API conversions, grouped by day. They are public on the `/stats` page. IP addresses are used as
 rate-limiting keys, stored in the cache only in hashed form, with counters that expire after one minute.
 
 ## License

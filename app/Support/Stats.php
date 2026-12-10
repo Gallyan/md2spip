@@ -39,50 +39,6 @@ final class Stats
     }
 
     /**
-     * Every recorded day in date order, with each counter present (0 when absent).
-     *
-     * @return array<string, array<string, int>>
-     */
-    public static function days(): array
-    {
-        $stats = self::read();
-
-        ksort($stats);
-
-        return array_map(self::fill(...), $stats);
-    }
-
-    /**
-     * @param  array<string, array<string, int>>  $days
-     * @return array<string, int>
-     */
-    public static function totals(array $days): array
-    {
-        $totals = [];
-
-        foreach (StatsCounter::cases() as $counter) {
-            $totals[$counter->value] = array_sum(array_column($days, $counter->value));
-        }
-
-        return $totals;
-    }
-
-    /**
-     * @param  array<string, int>  $counters
-     * @return array<string, int>
-     */
-    public static function fill(array $counters): array
-    {
-        $filled = [];
-
-        foreach (StatsCounter::cases() as $counter) {
-            $filled[$counter->value] = $counters[$counter->value] ?? 0;
-        }
-
-        return $filled;
-    }
-
-    /**
      * @param  array<string, array<string, int>>  $stats
      */
     public static function write(array $stats): void
