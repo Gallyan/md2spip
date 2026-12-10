@@ -122,7 +122,8 @@ class ConvertApiTest extends TestCase
     {
         $this->get('/guide')
             ->assertSee('id="api"', false)
-            ->assertSee('curl --data-binary @article.md '.url('/api/convert'), false)
+            ->assertSee("curl -H 'Content-Type: text/plain' --data-binary @article.md ".url('/api/convert').' > article.spip', false)
+            ->assertSeeText('Retry-After')
             ->assertSee('href="/openapi.json"', false);
 
         $this->get('/')->assertSee('href="/guide#api"', false);

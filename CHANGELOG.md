@@ -17,6 +17,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - "Try an example" button and a note that the server does not keep the text, in the empty output pane
 - Copy shortcut `Alt+Shift+C`; the output pane can be focused and scrolled with the keyboard
 - A "Converting…" hint while a conversion is in flight and an "Offline" hint when the connection drops
+- `/?example` opens the converter with the guide's example loaded; an existing draft can be restored from the undo bar
+- Guide: copy buttons on the SPIP example and the `curl` command, a "Try this example" link, a closing "Convert a text" button, the API error responses (400, 413, 429), a skip link, and a collapsible table of contents on mobile
+- Footer link back to the converter on every page but the converter itself
 
 ### Changed
 
@@ -32,12 +35,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Larger touch targets for the header controls, clear and copy buttons; stronger contrast for the placeholder and feedback colours
 - The theme button tells which theme comes next; the layout uses the dynamic viewport height on mobile
 - The footer no longer lists the author's job title and expertise, and the `Person` structured data drops `jobTitle` and `knowsAbout` accordingly
+- Fenced code blocks on several lines become a SPIP `<cadre>` instead of `<code>`
+- Consecutive `>` lines make a single `<quote>` instead of one per line
+- The guide's syntax table is grouped by family and lists every accepted variant (`__bold__`, `+ item`, `1) item`…), each one checked against the converter by a test
+- The FAQ comes first with "What is SPIP?", states the anonymous counters as on the privacy section, and takes the length limit from the code; the guide calls the counted characters "characters copied", like the stats page
+- Guide prose is capped at 68 characters a line; FAQ answers lose their green rule; the mobile table of contents button is a labelled neutral chip
 
 ### Fixed
 
 - Emphasis no longer spans several lines, underscores inside a word (`snake_case`) and isolated asterisks (`2 * 3`) are no longer read as italics
 - `![alt](url)` no longer produces a broken `![alt->url]`
 - Structured data strings are JSON-encoded, so apostrophes no longer show up as `&#039;` entities
+- A footnote definition no longer leaves blank lines at the end of the output
+- The guide's table of contents marks the section clicked, including the last one, and the first section on load
 - The statistics chart no longer repeats value-axis labels (`0, 0, 1, 1, 1`) when counts are small: ticks use a whole 1, 2 or 5 step
 - `/contact` answers 404 when no contact address is configured, instead of an empty `mailto:` link, and the legal notice no longer falls back to the mail sender address
 

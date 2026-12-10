@@ -8,6 +8,7 @@
     x-data="{
         retryTimer: null,
         undoText: null,
+        undoLabel: '',
         undoTimer: null,
         copied: false,
         copyFailed: false,
@@ -24,19 +25,34 @@
                 this.$nextTick(() => document.getElementById('markdown-input')?.focus());
             }
 
-            const saved = localStorage.getItem('md2spip-markdown');
+            let saved = localStorage.getItem('md2spip-markdown');
             const savedAt = Number(localStorage.getItem('md2spip-saved-at'));
 
             if (!Number.isFinite(savedAt) || Date.now() - savedAt > {{ $retentionMs }}) {
                 localStorage.removeItem('md2spip-markdown');
                 localStorage.removeItem('md2spip-saved-at');
                 localStorage.removeItem('md2spip-converted');
+                saved = null;
+            }
+
+            if (new URLSearchParams(location.search).has('example')) {
+                history.replaceState(null, '', location.pathname);
+                if (saved) {
+                    this.offerUndo(saved, @js(__('messages.home.draft_replaced')));
+                }
+                this.tryExample();
                 return;
             }
 
             if (saved) {
                 $wire.$set('markdown', saved);
             }
+        },
+        offerUndo(text, label) {
+            this.undoText = text;
+            this.undoLabel = label;
+            clearTimeout(this.undoTimer);
+            this.undoTimer = setTimeout(() => this.undoText = null, 8000);
         },
         get charCount() {
             return [...($wire.markdown || '')].length;
@@ -58,13 +74,11 @@
             if (!$wire.markdown) {
                 return;
             }
-            this.undoText = $wire.markdown;
+            this.offerUndo($wire.markdown, @js(__('messages.home.cleared_status')));
             $wire.markdown = '';
             $wire.spip = '';
             $wire.error = '';
             this.announce(@js(__('messages.home.cleared_status')));
-            clearTimeout(this.undoTimer);
-            this.undoTimer = setTimeout(() => this.undoText = null, 8000);
         },
         undoClear() {
             clearTimeout(this.undoTimer);
@@ -216,7 +230,7 @@
                 x-transition.opacity
                 class="absolute bottom-4 left-4 right-4 sm:right-auto flex items-center justify-between gap-4 rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-800 pl-4 pr-2 py-2 text-sm text-gray-700 dark:text-slate-200 shadow-lg"
             >
-                <span>{{ __('messages.home.cleared_status') }}</span>
+                <span x-text="undoLabel"></span>
                 <button
                     @click="undoClear()"
                     class="cursor-pointer rounded px-2 py-1 font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-gray-100 dark:hover:bg-slate-700 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500"
@@ -289,5 +303,5 @@
         </div>
     </main>
 
-    <x-site-footer />
+    <x-site-footer :converter-link="false" />
 </div>

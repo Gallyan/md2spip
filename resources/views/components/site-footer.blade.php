@@ -1,5 +1,7 @@
+@props(['converterLink' => true])
 @php
     $isEn = \App\Support\LocaleUrls::isEnglish();
+    $homeUrl = $isEn ? '/en' : '/';
     $guideUrl = $isEn ? '/en/guide' : '/guide';
     $statsUrl = $isEn ? '/en/stats' : '/stats';
     $legalUrl = $isEn ? '/en/legal' : '/mentions-legales';
@@ -19,6 +21,10 @@
         </span>
     </div>
     <span class="inline-flex items-center gap-1.5 shrink-0">
+        @if ($converterLink)
+            <a href="{{ $homeUrl }}" class="hover:text-gray-900 dark:hover:text-slate-300 transition-colors">{{ __('messages.footer.converter') }}</a>
+            <span aria-hidden="true">•</span>
+        @endif
         <a href="{{ $guideUrl }}" class="hover:text-gray-900 dark:hover:text-slate-300 transition-colors">{{ __('messages.footer.guide') }}</a>
         <span aria-hidden="true">•</span>
         <a href="{{ $guideUrl }}#api" class="hover:text-gray-900 dark:hover:text-slate-300 transition-colors">{{ __('messages.footer.api') }}</a>

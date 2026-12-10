@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Livewire\MarkdownToSpipPage;
 use Illuminate\Http\Request;
+use Illuminate\Support\Number;
 use Livewire\Mechanisms\HandleRequests\EndpointResolver;
 use Tests\TestCase;
 
@@ -362,6 +364,23 @@ class PagesTest extends TestCase
     public function test_structured_data_person_carries_no_unshown_facts(): void
     {
         $this->get('/')->assertDontSee('"jobTitle"', false)->assertDontSee('"knowsAbout"', false);
+    }
+
+    public function test_guide_faq_states_the_real_limit_and_counters(): void
+    {
+        $this->get('/guide')
+            ->assertSeeText(Number::format(MarkdownToSpipPage::MAX_LENGTH).' caractères par conversion')
+            ->assertSeeText('compteurs anonymes par jour')
+            ->assertDontSeeText(':max caractères');
+    }
+
+    public function test_guide_ends_with_a_way_back_to_the_converter(): void
+    {
+        $this->get('/guide')
+            ->assertSee('href="'.route('home').'?example"', false)
+            ->assertSeeText('Convertir un texte');
+
+        $this->get('/')->assertDontSee('>Convertisseur</a>', false);
     }
 
     public function test_home_links_to_the_guide(): void

@@ -34,7 +34,7 @@
             "@@type": "FAQPage",
             "@@id": {!! $json("{$currentUrl}#faq") !!},
             "inLanguage": {!! $json($locale) !!},
-            "mainEntity": {!! $json(collect((array) __('messages.seo.faqs'))->map(fn (array $faq): array => [
+            "mainEntity": {!! $json(collect(\App\Support\Faq::all())->map(fn (array $faq): array => [
                 '@type' => 'Question',
                 'name' => $faq['q'],
                 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $faq['a']],
