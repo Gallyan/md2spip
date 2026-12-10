@@ -1,3 +1,4 @@
+@use('App\Support\LocaleUrls')
 <x-layouts.app :title="__('messages.legal.page_title')" robots="noindex, nofollow">
     <x-slot:head>
         <style>
@@ -9,22 +10,29 @@
         </style>
     </x-slot:head>
     @php
-        $locale = \App\Support\LocaleUrls::locale();
+        $isEn = LocaleUrls::isEnglish();
         $email = (string) config('legal.contact_email');
-        [$emailUser, $emailDomain] = $email && str_contains($email, '@')
+        [$emailUser, $emailDomain] = str_contains($email, '@')
             ? explode('@', $email, 2)
             : [null, null];
         $website = (string) (config('legal.social.website') ?? '');
         $website = preg_match('#^https?://#i', $website) ? $website : '';
+        $h2 = 'text-2xl font-semibold text-gray-900 dark:text-white mt-12 mb-4 text-balance';
+        $h3 = 'text-lg font-semibold text-gray-900 dark:text-white mt-6 mb-2';
+        $text = 'text-gray-700 dark:text-slate-200 text-lg max-w-[68ch] text-pretty';
+        $link = 'text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300 underline underline-offset-2 rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500';
+        $address = 'not-italic text-gray-700 dark:text-slate-200 text-lg';
     @endphp
-    <main class="flex-1 max-w-4xl mx-auto px-6 py-16">
-        <x-page-header :back="__('messages.legal.back')" :title="__('messages.legal.h1')" margin="mb-16" />
+    <main class="flex-1 w-full min-w-0 max-w-4xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+        <x-page-header :back="__('messages.legal.back')" :title="__('messages.legal.h1')" margin="mb-10" />
 
-        <div class="space-y-12 leading-relaxed">
-            <section class="bg-white dark:bg-slate-800/50 rounded-xl p-8 border border-gray-200 dark:border-slate-700 transition-colors">
-                <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mb-5">{{ __('messages.legal.editor') }}</h2>
-                <p class="text-gray-700 dark:text-slate-200 text-lg">
-                    <strong class="text-gray-900 dark:text-white">{{ config('legal.editor_name') }}</strong><br>
+        <article class="leading-relaxed">
+            <section aria-labelledby="publisher">
+                <h2 id="publisher" class="{{ $h2 }} mt-0">{{ __('messages.legal.publisher') }}</h2>
+
+                <h3 class="{{ $h3 }}">{{ __('messages.legal.editor') }}</h3>
+                <address class="{{ $address }}">
+                    <span class="text-gray-900 dark:text-white">{{ config('legal.editor_name') ?: __('messages.legal.not_set') }}</span><br>
                     @if (config('legal.editor_address'))
                         {{ config('legal.editor_address') }}<br>
                     @endif
@@ -32,69 +40,69 @@
                         {{ __('messages.legal.editor_phone_label') }} {{ config('legal.editor_phone') }}<br>
                     @endif
                     @if ($emailUser && $emailDomain)
-                        {{ __('messages.legal.editor_email_label') }} <a href="{{ $locale === 'en' ? '/en/contact' : '/contact' }}" class="hover:text-emerald-800 dark:hover:text-emerald-300 transition-colors"><span class="protected-email text-emerald-700 dark:text-emerald-400" data-email-user="{{ $emailUser }}" data-email-domain="{{ $emailDomain }}">[email protected]</span></a><br>
+                        {{ __('messages.legal.editor_email_label') }}
+                        <a href="{{ route($isEn ? 'en.contact' : 'contact') }}" aria-label="{{ __('messages.legal.editor_email_aria') }}" class="{{ $link }}"><span class="protected-email" data-email-user="{{ $emailUser }}" data-email-domain="{{ $emailDomain }}" aria-hidden="true">[email protected]</span></a><br>
                     @endif
                     @if ($website)
-                        {{ __('messages.legal.editor_website_label') }} <a href="{{ $website }}" target="_blank" rel="noopener" class="text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300 underline">{{ preg_replace('#^https?://#', '', $website) }}</a>
+                        {{ __('messages.legal.editor_website_label') }} <a href="{{ $website }}" target="_blank" rel="noopener" class="{{ $link }}">{{ preg_replace('#^https?://#', '', $website) }}<span class="sr-only"> {{ __('messages.guide.new_tab') }}</span></a>
                     @endif
+                </address>
+
+                <h3 class="{{ $h3 }}">{{ __('messages.legal.hosting') }}</h3>
+                <address class="{{ $address }}">
+                    <span class="text-gray-900 dark:text-white">{{ config('legal.hosting.name') ?: __('messages.legal.not_set') }}</span><br>
+                    @if (config('legal.hosting.address'))
+                        {{ config('legal.hosting.address') }}<br>
+                    @endif
+                    @if (config('legal.hosting.phone'))
+                        {{ __('messages.legal.hosting_phone_label') }} {{ config('legal.hosting.phone') }}
+                    @endif
+                </address>
+            </section>
+
+            <section aria-labelledby="data">
+                <h2 id="data" class="{{ $h2 }}">{{ __('messages.legal.data') }}</h2>
+                <p class="{{ $text }}">{{ __('messages.guide.privacy_server') }} {{ __('messages.legal.data_theme') }}</p>
+                <p class="{{ $text }} mt-4">
+                    {{ __('messages.guide.privacy_stats') }}
+                    <a href="{{ route($isEn ? 'en.stats' : 'stats') }}" class="{{ $link }}">{{ __('messages.guide.privacy_stats_link') }}</a>.
+                </p>
+                <p class="{{ $text }} mt-4">{{ __('messages.legal.data_ip') }}</p>
+                <p class="{{ $text }} mt-4">{{ __('messages.legal.data_basis') }}</p>
+
+                <h3 class="{{ $h3 }}">{{ __('messages.legal.rights') }}</h3>
+                <p class="{{ $text }}">
+                    {{ __('messages.legal.rights_text') }}
+                    <a href="https://www.cnil.fr/fr/plaintes" target="_blank" rel="noopener" class="{{ $link }}">{{ __('messages.legal.rights_cnil') }}<span class="sr-only"> {{ __('messages.guide.new_tab') }}</span></a>.
                 </p>
             </section>
 
-            @if (config('legal.hosting.name'))
-                <section class="bg-white dark:bg-slate-800/50 rounded-xl p-8 border border-gray-200 dark:border-slate-700 transition-colors">
-                    <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mb-5">{{ __('messages.legal.hosting') }}</h2>
-                    <p class="text-gray-700 dark:text-slate-200 text-lg">
-                        {{ __('messages.legal.hosting_intro') }}<br>
-                        <strong class="text-gray-900 dark:text-white">{{ config('legal.hosting.name') }}</strong><br>
-                        @if (config('legal.hosting.address'))
-                            {{ config('legal.hosting.address') }}<br>
-                        @endif
-                        @if (config('legal.hosting.phone'))
-                            {{ __('messages.legal.hosting_phone_label') }} {{ config('legal.hosting.phone') }}
-                        @endif
-                    </p>
-                </section>
-            @endif
-
-            <section class="bg-white dark:bg-slate-800/50 rounded-xl p-8 border border-gray-200 dark:border-slate-700 transition-colors">
-                <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mb-5">{{ __('messages.legal.free_software') }}</h2>
-                <p class="text-gray-700 dark:text-slate-200 text-lg">{{ __('messages.legal.free_software_intro') }} <strong class="text-gray-900 dark:text-white">GNU AGPL-3.0</strong>.</p>
-                <p class="mt-4 text-gray-700 dark:text-slate-200 text-lg">
-                    {{ __('messages.legal.free_software_freedom') }}<br>
-                    {{ __('messages.legal.free_software_source') }} <a href="https://github.com/Gallyan/md2spip" target="_blank" rel="noopener" class="text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300 underline">github.com/Gallyan/md2spip</a>
-                </p>
-            </section>
-
-            <section class="bg-white dark:bg-slate-800/50 rounded-xl p-8 border border-gray-200 dark:border-slate-700 transition-colors">
-                <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mb-5">{{ __('messages.legal.personal_data') }}</h2>
-                <p class="text-gray-700 dark:text-slate-200 text-lg mb-4">{{ __('messages.legal.personal_data_intro') }} <strong class="text-gray-900 dark:text-white">{{ __('messages.legal.personal_data_intro_strong') }}</strong>.</p>
-                <ul class="list-disc list-inside space-y-2 ml-4 text-gray-700 dark:text-slate-200 text-lg">
-                    @foreach ((array) __('messages.legal.personal_data_list') as $item)
-                        <li>{{ $item }}</li>
-                    @endforeach
+            <section aria-labelledby="cookies">
+                <h2 id="cookies" class="{{ $h2 }}">{{ __('messages.legal.cookies') }}</h2>
+                <p class="{{ $text }}">{{ __('messages.legal.cookies_intro') }}</p>
+                <ul class="list-disc pl-6 mt-3 space-y-2 {{ $text }}">
+                    <li><code class="font-mono text-base text-gray-900 dark:text-white">{{ config('session.cookie') }}</code> {{ __('messages.legal.cookie_session', ['minutes' => config('session.lifetime')]) }}</li>
+                    <li><code class="font-mono text-base text-gray-900 dark:text-white">XSRF-TOKEN</code> {{ __('messages.legal.cookie_xsrf') }}</li>
                 </ul>
-                <div class="mt-6 p-4 bg-gray-100 dark:bg-slate-900/50 rounded-lg border border-gray-300 dark:border-slate-600 transition-colors">
-                    <p class="text-gray-700 dark:text-slate-200 text-lg"><strong class="text-gray-900 dark:text-white">{{ __('messages.legal.personal_data_online_label') }}</strong> {{ __('messages.legal.personal_data_online_text') }} <strong class="text-gray-900 dark:text-white">{{ __('messages.legal.personal_data_online_text_strong') }}</strong>{{ __('messages.legal.personal_data_online_text_after') }}</p>
-                    <p class="mt-3 text-gray-700 dark:text-slate-200 text-lg"><strong class="text-gray-900 dark:text-white">{{ __('messages.legal.personal_data_local_label') }}</strong> {{ __('messages.legal.personal_data_local_text') }}</p>
-                </div>
+                <p class="{{ $text }} mt-4">{{ __('messages.legal.cookies_consent') }}</p>
             </section>
 
-            <section class="bg-white dark:bg-slate-800/50 rounded-xl p-8 border border-gray-200 dark:border-slate-700 transition-colors">
-                <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mb-5">{{ __('messages.legal.cookies') }}</h2>
-                <p class="text-gray-700 dark:text-slate-200 text-lg">{{ __('messages.legal.cookies_p1') }}</p>
-                <p class="mt-4 text-gray-700 dark:text-slate-200 text-lg">{{ __('messages.legal.cookies_p2_intro') }} <strong class="text-gray-900 dark:text-white">{{ __('messages.legal.cookies_p2_strong') }}</strong> {{ __('messages.legal.cookies_p2_outro') }}</p>
+            <section aria-labelledby="free-software">
+                <h2 id="free-software" class="{{ $h2 }}">{{ __('messages.legal.free_software') }}</h2>
+                <p class="{{ $text }}">{{ __('messages.legal.free_software_text') }}</p>
+                <p class="{{ $text }} mt-4">
+                    {{ __('messages.legal.free_software_source') }}
+                    <a href="https://github.com/Gallyan/md2spip" target="_blank" rel="noopener" class="{{ $link }}">github.com/Gallyan/md2spip<span class="sr-only"> {{ __('messages.guide.new_tab') }}</span></a>
+                </p>
             </section>
 
-            <section class="bg-white dark:bg-slate-800/50 rounded-xl p-8 border border-gray-200 dark:border-slate-700 transition-colors">
-                <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mb-5">{{ __('messages.legal.responsibility') }}</h2>
-                <p class="text-gray-700 dark:text-slate-200 text-lg">{{ __('messages.legal.responsibility_p1') }}</p>
-                <p class="mt-4 text-gray-700 dark:text-slate-200 text-lg">{{ __('messages.legal.responsibility_p2') }}</p>
+            <section aria-labelledby="responsibility">
+                <h2 id="responsibility" class="{{ $h2 }}">{{ __('messages.legal.responsibility') }}</h2>
+                <p class="{{ $text }}">{{ __('messages.legal.responsibility_text') }}</p>
             </section>
 
-            <section class="text-sm text-gray-600 dark:text-slate-400 pt-8 border-t border-gray-300 dark:border-slate-700">
-                <p>{{ __('messages.legal.last_update') }} {{ $locale === 'en' ? date('Y-m-d') : date('d/m/Y') }}</p>
-            </section>
-        </div>
+            <p class="mt-12 pt-6 border-t border-gray-300 dark:border-slate-700 text-sm text-gray-600 dark:text-slate-400">{{ __('messages.legal.last_update') }}</p>
+        </article>
     </main>
 
     <x-site-footer />

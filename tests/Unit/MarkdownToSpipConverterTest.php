@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use App\Support\MarkdownToSpipConverter;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class MarkdownToSpipConverterTest extends TestCase
@@ -447,5 +448,44 @@ class MarkdownToSpipConverterTest extends TestCase
         $text = "Un *début\nsans fin* ici";
 
         $this->assertEquals($text, MarkdownToSpipConverter::convert($text));
+    }
+
+    /**
+     * Verifies that a line full of unclosed paired markers converts in linear
+     * time: each opener used to scan the rest of the line, about 5 s at the
+     * maximum length.
+     *
+     * @return array<string, array{0: string}>
+     */
+    public static function unclosedMarkerProvider(): array
+    {
+        return [
+            'strikethrough' => ['~~a '],
+            'bold and italic' => [' ***a'],
+            'bold and italic underscores' => [' ___a'],
+            'bold' => [' **a'],
+            'bold underscores' => [' __a'],
+        ];
+    }
+
+    #[DataProvider('unclosedMarkerProvider')]
+    public function test_unclosed_markers_convert_in_linear_time(string $unit): void
+    {
+        $markdown = str_repeat($unit, intdiv(100000, strlen($unit)));
+
+        $start = microtime(true);
+        $spip = MarkdownToSpipConverter::convert($markdown);
+
+        $this->assertLessThan(0.5, microtime(true) - $start);
+        $this->assertSame($markdown, $spip);
+    }
+
+    /**
+     * Verifies that bold still closes on the first closing marker.
+     */
+    public function test_bold_closes_on_first_marker(): void
+    {
+        $this->assertEquals('{{a}} b {{c}}', MarkdownToSpipConverter::convert('**a** b **c**'));
+        $this->assertEquals('<del>a</del> b <del>c</del>', MarkdownToSpipConverter::convert('~~a~~ b ~~c~~'));
     }
 }

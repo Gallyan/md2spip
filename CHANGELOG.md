@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - `/?example` opens the converter with the guide's example loaded; an existing draft can be restored from the undo bar
 - Guide: copy buttons on the SPIP example and the `curl` command, a "Try this example" link, a closing "Convert a text" button, the API error responses (400, 413, 429), a skip link, and a collapsible table of contents on mobile
 - Footer link back to the converter on every page but the converter itself
+- Footer marks the current page and gives its links a focus ring and larger touch targets on mobile
 
 ### Changed
 
@@ -40,12 +41,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - The guide's syntax table is grouped by family and lists every accepted variant (`__bold__`, `+ item`, `1) item`…), each one checked against the converter by a test
 - The FAQ comes first with "What is SPIP?", states the anonymous counters as on the privacy section, and takes the length limit from the code; the guide calls the counted characters "characters copied", like the stats page
 - Guide prose is capped at 68 characters a line; FAQ answers lose their green rule; the mobile table of contents button is a labelled neutral chip
+- The legal notice is a single document: publisher and publication director, host, data, rights (with the CNIL), named cookies, free software and liability. It shares its privacy text with the guide, explains the hashed IP used for rate limiting and what the browser keeps, and shows a fixed update date
 
 ### Fixed
 
 - Emphasis no longer spans several lines, underscores inside a word (`snake_case`) and isolated asterisks (`2 * 3`) are no longer read as italics
 - `![alt](url)` no longer produces a broken `![alt->url]`
 - Structured data strings are JSON-encoded, so apostrophes no longer show up as `&#039;` entities
+- The legal notice no longer claims there is no traffic analysis or personal data, and its update date no longer changes on every visit
 - A footnote definition no longer leaves blank lines at the end of the output
 - The guide's table of contents marks the section clicked, including the last one, and the first section on load
 - The statistics chart no longer repeats value-axis labels (`0, 0, 1, 1, 1`) when counts are small: ticks use a whole 1, 2 or 5 step
@@ -58,6 +61,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Deployment only runs after a push to this repository's `main`, or manually; a fork pull request can no longer trigger it
 - Both workflows run with a read-only `GITHUB_TOKEN`, and the deploy job runs in a `production` environment
 - JSON-LD values are encoded with the `JSON_HEX_*` flags, so no value can close the script block
+- A long line of unclosed `**`, `__`, `***`, `___` or `~~` markers no longer takes seconds of CPU to convert: each opener stops at the next marker instead of scanning the rest of the line
 - Requests for a Livewire JS or CSS component module return a 404 instead of logging a stack trace on each call
 - `.gitignore` covers every `.env.*` file and key material (`*.key`, `*.pem`, `*.p12`)
 

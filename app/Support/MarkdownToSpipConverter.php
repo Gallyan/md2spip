@@ -15,7 +15,8 @@ class MarkdownToSpipConverter
     /**
      * Stateless transformations, applied in order. The order is significant:
      * combined emphasis is matched before bold, and bold before italic, so that
-     * the longest marker wins.
+     * the longest marker wins. Paired markers cannot enclose their own marker,
+     * so an unclosed one stops at the next and a line costs linear time.
      *
      * @var array<string, string>
      */
@@ -25,15 +26,15 @@ class MarkdownToSpipConverter
         // ## to ###### Subtitle → {{Subtitle}} (bold)
         '/^#{2,6}\s+(.+)$/mu' => '{{$1}}',
         // ~~text~~ → <del>text</del>
-        '/~~(?!\s)([^\n]+?)(?<!\s)~~/u' => '<del>$1</del>',
+        '/~~(?!\s)((?:(?!~~)[^\n])+?)(?<!\s)~~/u' => '<del>$1</del>',
         // ***text*** → {{ { text } }}
-        '/(?<!\*)\*\*\*(?!\s)([^\n]+?)(?<!\s)\*\*\*(?!\*)/u' => '{{ { $1 } }}',
+        '/(?<!\*)\*\*\*(?!\s)((?:(?!\*\*\*)[^\n])+?)(?<!\s)\*\*\*(?!\*)/u' => '{{ { $1 } }}',
         // ___text___ → {{ { text } }}
-        '/(?<![_\w])___(?!\s)([^\n]+?)(?<!\s)___(?![_\w])/u' => '{{ { $1 } }}',
+        '/(?<![_\w])___(?!\s)((?:(?!___)[^\n])+?)(?<!\s)___(?![_\w])/u' => '{{ { $1 } }}',
         // **text** → {{text}}
-        '/(?<!\*)\*\*(?!\s)([^\n]+?)(?<!\s)\*\*(?!\*)/u' => '{{$1}}',
+        '/(?<!\*)\*\*(?!\s)((?:(?!\*\*)[^\n])+?)(?<!\s)\*\*(?!\*)/u' => '{{$1}}',
         // __text__ → {{text}}
-        '/(?<![_\w])__(?!\s)([^\n]+?)(?<!\s)__(?![_\w])/u' => '{{$1}}',
+        '/(?<![_\w])__(?!\s)((?:(?!__)[^\n])+?)(?<!\s)__(?![_\w])/u' => '{{$1}}',
         // *text* → {text}
         '/(?<!\*)\*(?![\s*])([^*\n]+?)(?<![\s*])\*(?!\*)/u' => '{$1}',
         // _text_ → {text}, never inside a word (snake_case stays as is)

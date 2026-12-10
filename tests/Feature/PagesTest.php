@@ -49,20 +49,41 @@ class PagesTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('Mentions légales');
-        $response->assertSee('Éditeur du site');
-        $response->assertSee('Hébergement');
+        $response->assertSee('Qui publie ce site');
+        $response->assertSee('Hébergeur');
         $response->assertSee('Acme');
         $response->assertSee('OVH');
     }
 
-    public function test_mentions_legales_hides_hosting_section_when_not_configured(): void
+    public function test_mentions_legales_names_the_publication_director_and_the_host(): void
     {
-        config(['legal.hosting.name' => null]);
+        config([
+            'legal.editor_name' => 'Acme',
+            'legal.hosting.name' => 'OVH',
+        ]);
 
-        $response = $this->get('/mentions-legales');
+        $this->get('/mentions-legales')
+            ->assertSeeText('Éditeur et directeur de la publication')
+            ->assertSeeText('Hébergeur')
+            ->assertSeeText('OVH');
+    }
 
-        $response->assertStatus(200);
-        $response->assertDontSee('Hébergement');
+    public function test_mentions_legales_describe_what_the_site_actually_keeps(): void
+    {
+        $this->get('/mentions-legales')
+            ->assertSeeText('compteur qui expire au bout d\'une minute')
+            ->assertSeeText('sept jours après la dernière modification')
+            ->assertSee('href="'.route('stats').'"', false)
+            ->assertSeeText(config()->string('session.cookie'))
+            ->assertSeeText('CNIL')
+            ->assertDontSeeText('Aucune analyse de trafic')
+            ->assertDontSeeText(now()->format('d/m/Y'));
+    }
+
+    public function test_footer_marks_the_current_page(): void
+    {
+        $this->get('/mentions-legales')
+            ->assertSee('href="/mentions-legales" aria-current="page"', false);
     }
 
     /**
@@ -209,8 +230,8 @@ class PagesTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('Legal notice');
-        $response->assertSee('Site editor');
-        $response->assertSee('Hosting');
+        $response->assertSee('Who publishes this site');
+        $response->assertSee('Host');
     }
 
     public function test_english_stats_loads(): void

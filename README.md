@@ -115,7 +115,7 @@ for the duration of the request. Your browser keeps a copy in localStorage so yo
 
 The server stores anonymous aggregate counters only, with no IP address and no content: visits, conversions,
 copies, a character total and API conversions, grouped by day. They are public on the `/stats` page. IP addresses are used as
-short-lived rate-limiting keys in the cache, and are never written to disk.
+rate-limiting keys, stored in the cache only in hashed form, with counters that expire after one minute.
 
 ## License
 
