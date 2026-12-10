@@ -24,8 +24,9 @@ final class ContactRedirectController extends Controller
      */
     public function __invoke(): RedirectResponse
     {
-        /** @var string $email */
-        $email = config('legal.contact_email', 'contact@example.com');
+        $email = config('legal.contact_email');
+
+        abort_unless(is_string($email) && str_contains($email, '@'), 404);
 
         return redirect()
             ->away("mailto:{$email}?subject=Contact")

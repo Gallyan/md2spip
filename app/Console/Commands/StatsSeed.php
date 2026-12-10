@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Support\Stats;
+use App\Support\StatsCounter;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -15,7 +16,7 @@ final class StatsSeed extends Command
 {
     public function handle(): int
     {
-        if (app()->environment('production')) {
+        if (app()->isProduction()) {
             $this->error('Refused in production.');
 
             return self::FAILURE;
@@ -41,10 +42,10 @@ final class StatsSeed extends Command
             $totalChars = $copies * random_int(200, 3500);
 
             $stats[$date] = [
-                'sessions' => $sessions,
-                'conversions' => $conversions,
-                'copies' => $copies,
-                'total_chars' => $totalChars,
+                StatsCounter::Sessions->value => $sessions,
+                StatsCounter::Conversions->value => $conversions,
+                StatsCounter::Copies->value => $copies,
+                StatsCounter::TotalChars->value => $totalChars,
             ];
         }
 

@@ -7,7 +7,7 @@ namespace Tests\Feature;
 use App\Http\Controllers\Api\ConvertController;
 use App\Livewire\MarkdownToSpipPage;
 use App\Support\Stats;
-use Illuminate\Support\Facades\RateLimiter;
+use App\Support\StatsCounter;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Number;
 use Illuminate\Testing\Fluent\AssertableJson;
@@ -20,8 +20,6 @@ class ConvertApiTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-
-        RateLimiter::clear('api-convert:127.0.0.1');
 
         Storage::fake('stats');
     }
@@ -85,6 +83,8 @@ class ConvertApiTest extends TestCase
 
         $response->assertStatus(429);
         $response->assertHeader('Retry-After');
+        $response->assertHeader('Content-Type', 'text/plain; charset=UTF-8');
+        $response->assertSeeText((string) ConvertController::MAX_ATTEMPTS);
     }
 
     public function test_only_accepts_post(): void
@@ -94,7 +94,7 @@ class ConvertApiTest extends TestCase
 
     public function test_stats_page_shows_api_conversions(): void
     {
-        Stats::increment('api_conversions', 1234);
+        Stats::increment(StatsCounter::ApiConversions, 1234);
 
         $this->get('/stats')->assertSee("Conversions via l'API : ".Number::format(1234));
     }

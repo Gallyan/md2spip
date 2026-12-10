@@ -134,12 +134,21 @@ class PagesTest extends TestCase
         $response->assertRedirect('mailto:test@example.com?subject=Contact');
     }
 
+    public function test_contact_is_not_found_without_a_configured_email(): void
+    {
+        config(['legal.contact_email' => '']);
+
+        $this->get('/contact')->assertNotFound();
+    }
+
     /**
      * Verifies that the /contact route returns anti-cache headers
      * to prevent indexing and caching by browsers and bots.
      */
     public function test_contact_has_anti_cache_headers(): void
     {
+        config(['legal.contact_email' => 'test@example.com']);
+
         $response = $this->get('/contact');
 
         $response->assertHeader('Cache-Control');

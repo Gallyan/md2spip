@@ -18,11 +18,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 - The `FAQPage` structured data moves from the home page to the guide, where the FAQ is visible
 - The help modal title is an `h2`, which keeps the heading order
+- API responses carry the `X-RateLimit-Limit` and `X-RateLimit-Remaining` headers
 
 ### Fixed
 
 - Emphasis no longer spans several lines, underscores inside a word (`snake_case`) and isolated asterisks (`2 * 3`) are no longer read as italics
 - `![alt](url)` no longer produces a broken `![alt->url]`
+- `/contact` answers 404 when no contact address is configured, instead of an empty `mailto:` link, and the legal notice no longer falls back to the mail sender address
 
 ### Security
 

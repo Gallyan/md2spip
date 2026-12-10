@@ -10,7 +10,7 @@
     </x-slot:head>
     @php
         $locale = \App\Support\LocaleUrls::locale();
-        $email = (string) (config('legal.contact_email') ?? config('mail.from.address') ?? '');
+        $email = (string) config('legal.contact_email');
         [$emailUser, $emailDomain] = $email && str_contains($email, '@')
             ? explode('@', $email, 2)
             : [null, null];

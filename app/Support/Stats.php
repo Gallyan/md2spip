@@ -59,12 +59,12 @@ final class Stats
     /**
      * Increment today's counter; concurrent writers wait for the lock.
      */
-    public static function increment(string $key, int $value = 1): void
+    public static function increment(StatsCounter $counter, int $value = 1): void
     {
-        self::withLock(function () use ($key, $value): void {
+        self::withLock(function () use ($counter, $value): void {
             $stats = self::read();
-            $today = date('Y-m-d');
-            $stats[$today][$key] = ($stats[$today][$key] ?? 0) + $value;
+            $today = now()->toDateString();
+            $stats[$today][$counter->value] = ($stats[$today][$counter->value] ?? 0) + $value;
 
             self::replace($stats);
         });

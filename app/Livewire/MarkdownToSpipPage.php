@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Support\MarkdownToSpipConverter;
 use App\Support\Stats;
+use App\Support\StatsCounter;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Number;
@@ -13,16 +14,13 @@ use Livewire\Component;
 /**
  * Livewire component for the main Markdown-to-SPIP conversion page.
  *
- * Handles real-time conversion with size validation and rate limiting
- * to protect against abuse (200 requests/minute, max 100KB of text).
- *
- * User-facing strings (error messages) are intentionally kept in French
- * because the target audience is French-speaking (SPIP CMS users).
+ * Converts on every change, within a size limit (MAX_LENGTH characters)
+ * and a per-IP rate limit (MAX_ATTEMPTS conversions per minute).
  */
 #[Layout('components.layouts.app')]
 class MarkdownToSpipPage extends Component
 {
-    public const MAX_LENGTH = 100000; // 100KB
+    public const MAX_LENGTH = 100000; // Characters, not bytes
 
     public const MAX_ATTEMPTS = 200; // Requests per minute
 
@@ -90,8 +88,8 @@ class MarkdownToSpipPage extends Component
 
         session()->forget('pending_copy_chars');
 
-        Stats::increment('copies');
-        Stats::increment('total_chars', $chars);
+        Stats::increment(StatsCounter::Copies);
+        Stats::increment(StatsCounter::TotalChars, $chars);
     }
 
     /**
@@ -110,7 +108,7 @@ class MarkdownToSpipPage extends Component
 
         session()->forget('pending_conversion');
 
-        Stats::increment('conversions');
+        Stats::increment(StatsCounter::Conversions);
     }
 
     /**
@@ -122,7 +120,7 @@ class MarkdownToSpipPage extends Component
             return;
         }
 
-        Stats::increment('sessions');
+        Stats::increment(StatsCounter::Sessions);
         session()->put('stats_counted', true);
     }
 

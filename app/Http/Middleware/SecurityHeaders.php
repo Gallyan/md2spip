@@ -22,12 +22,11 @@ class SecurityHeaders
             $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
         }
 
-        // Prevent browser MIME-type sniffing
         if (! $response->headers->has('X-Content-Type-Options')) {
             $response->headers->set('X-Content-Type-Options', 'nosniff');
         }
 
-        // Content Security Policy — allows Alpine.js inline attributes
+        // 'unsafe-eval' and 'unsafe-inline': Alpine evaluates the expressions written in x-data and x-init
         $response->headers->set('Content-Security-Policy', implode('; ', [
             "default-src 'self'",
             "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
@@ -40,12 +39,10 @@ class SecurityHeaders
             "form-action 'self'",
         ]), true);
 
-        // Referrer Policy
         if (! $response->headers->has('Referrer-Policy')) {
             $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         }
 
-        // Permissions Policy — disable sensitive browser APIs
         if (! $response->headers->has('Permissions-Policy')) {
             $response->headers->set('Permissions-Policy', 'geolocation=(), microphone=(), camera=(), payment=(), usb=(), magnetometer=(), gyroscope=(), fullscreen=(self)');
         }

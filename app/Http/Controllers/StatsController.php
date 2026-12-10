@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Support\Stats;
+use App\Support\StatsCounter;
 use Illuminate\Contracts\View\View;
 
 /**
@@ -18,14 +19,10 @@ final class StatsController extends Controller
 
         ksort($raw);
 
-        $totals = ['sessions' => 0, 'conversions' => 0, 'copies' => 0, 'total_chars' => 0, 'api_conversions' => 0];
+        $totals = [];
 
-        foreach ($raw as $day) {
-            $totals['sessions'] += $day['sessions'] ?? 0;
-            $totals['conversions'] += $day['conversions'] ?? 0;
-            $totals['copies'] += $day['copies'] ?? 0;
-            $totals['total_chars'] += $day['total_chars'] ?? 0;
-            $totals['api_conversions'] += $day['api_conversions'] ?? 0;
+        foreach (StatsCounter::cases() as $counter) {
+            $totals[$counter->value] = array_sum(array_column($raw, $counter->value));
         }
 
         $daily = [];
@@ -36,9 +33,9 @@ final class StatsController extends Controller
                 $date = $start->copy()->addDays($i)->format('Y-m-d');
                 $daily[] = [
                     'date' => $date,
-                    'sessions' => $raw[$date]['sessions'] ?? 0,
-                    'conversions' => $raw[$date]['conversions'] ?? 0,
-                    'copies' => $raw[$date]['copies'] ?? 0,
+                    StatsCounter::Sessions->value => $raw[$date][StatsCounter::Sessions->value] ?? 0,
+                    StatsCounter::Conversions->value => $raw[$date][StatsCounter::Conversions->value] ?? 0,
+                    StatsCounter::Copies->value => $raw[$date][StatsCounter::Copies->value] ?? 0,
                 ];
             }
         }
