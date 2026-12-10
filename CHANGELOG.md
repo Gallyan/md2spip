@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Emphasis no longer spans several lines, underscores inside a word (`snake_case`) and isolated asterisks (`2 * 3`) are no longer read as italics
 - `![alt](url)` no longer produces a broken `![alt->url]`
 - Structured data strings are JSON-encoded, so apostrophes no longer show up as `&#039;` entities
+- The statistics chart no longer repeats value-axis labels (`0, 0, 1, 1, 1`) when counts are small: ticks use a whole 1, 2 or 5 step
 - `/contact` answers 404 when no contact address is configured, instead of an empty `mailto:` link, and the legal notice no longer falls back to the mail sender address
 
 ### Security

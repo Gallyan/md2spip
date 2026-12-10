@@ -75,10 +75,9 @@
                         max(array_column($daily, 'copies') ?: [0]),
                         1
                     );
-                    $magnitude = 10 ** floor(log10($rawMax));
-                    $normalized = $rawMax / $magnitude;
-                    $niceMax = (int) (($normalized <= 1 ? 1 : ($normalized <= 2 ? 2 : ($normalized <= 5 ? 5 : 10))) * $magnitude);
-                    $tickCount = 4;
+                    $ticks = \App\Support\ChartAxis::ticks($rawMax);
+                    $niceMax = end($ticks);
+                    $tickCount = count($ticks) - 1;
                     $innerWidth = $chartWidth - $padLeft - $padRight;
                     $stepX = count($daily) > 1 ? $innerWidth / (count($daily) - 1) : 0;
                     $maxLabels = 7;
@@ -99,14 +98,13 @@
                     ];
                 @endphp
                 <svg viewBox="0 0 {{ $chartWidth }} {{ $chartHeight + $padBottom }}" class="w-full h-auto" role="img" aria-label="{{ __('messages.stats.chart_label_aria') }}">
-                    @for ($t = 0; $t <= $tickCount; $t++)
+                    @foreach ($ticks as $t => $value)
                         @php
-                            $value = (int) round($niceMax * $t / $tickCount);
                             $y = $chartHeight - ($t / $tickCount) * ($chartHeight - $padTop);
                         @endphp
                         <line x1="{{ $padLeft }}" y1="{{ round($y, 2) }}" x2="{{ $chartWidth }}" y2="{{ round($y, 2) }}" stroke="currentColor" stroke-opacity="{{ $t === 0 ? '0.2' : '0.08' }}" stroke-width="1" />
                         <text x="{{ $padLeft - 8 }}" y="{{ round($y + 4, 2) }}" text-anchor="end" class="fill-gray-600 dark:fill-slate-300" font-size="12">{{ Number::format($value) }}</text>
-                    @endfor
+                    @endforeach
 
                     @foreach ($series as $serie)
                         @php

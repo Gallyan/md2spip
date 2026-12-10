@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Support\Stats;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -55,6 +56,15 @@ class StatsControllerTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('<svg', false);
         $response->assertDontSee('Pas encore de données', false);
+    }
+
+    public function test_chart_axis_labels_are_distinct_with_small_counts(): void
+    {
+        Stats::write([now()->toDateString() => ['sessions' => 1]]);
+
+        preg_match_all('#<text[^>]*text-anchor="end"[^>]*>([^<]+)</text>#', (string) $this->get('/stats')->getContent(), $matches);
+
+        $this->assertSame(['0', '1'], $matches[1]);
     }
 
     public function test_stats_page_aggregates_totals_across_days(): void
