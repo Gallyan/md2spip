@@ -25,9 +25,7 @@
             "@@type": "Person",
             "@@id": {!! $json("{$home}/#person") !!},
             "name": {!! $json(config('legal.editor_name')) !!},
-            "url": {!! $json(config('legal.social.website') ?? 'https://www.orsal.fr') !!},
-            "jobTitle": {!! $json(__('messages.seo.person.job_title')) !!},
-            "knowsAbout": {!! $json(__('messages.seo.person.knows_about')) !!}@if ($social->isNotEmpty()),
+            "url": {!! $json(config('legal.social.website') ?? 'https://www.orsal.fr') !!}@if ($social->isNotEmpty()),
             "sameAs": {!! $json($social) !!}@endif
 
         },

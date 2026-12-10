@@ -17,13 +17,6 @@
         <span class="inline-flex items-center gap-1.5">
             {{ __('messages.footer.created_by') }} <a href="https://www.orsal.fr" target="_blank" rel="noopener" class="hover:text-gray-900 dark:hover:text-slate-300 transition-colors underline">Guillaume Orsal</a> {{ __('messages.footer.year_suffix') }}
         </span>
-        <span aria-hidden="true" class="hidden sm:inline">•</span>
-        <span>
-            {{ __('messages.footer.expertise', [
-                'job_title' => __('messages.seo.person.job_title'),
-                'topics' => implode(', ', (array) __('messages.seo.person.knows_about')),
-            ]) }}
-        </span>
     </div>
     <span class="inline-flex items-center gap-1.5 shrink-0">
         <a href="{{ $guideUrl }}" class="hover:text-gray-900 dark:hover:text-slate-300 transition-colors">{{ __('messages.footer.guide') }}</a>

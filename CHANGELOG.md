@@ -13,14 +13,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Images become a link to the image, and link titles are dropped
 - Autolinks (`<https://…>` → `[->https://…]`)
 - Guide page (`/guide`, `/en/guide`): use cases, every converted syntax with a worked example, limits, privacy, FAQ; linked from the footer and the help modal, listed in the sitemap
+- Clearing the text can be undone for 8 seconds
+- "Try an example" button and a note that the server does not keep the text, in the empty output pane
+- Copy shortcut `Alt+Shift+C`; the output pane can be focused and scrolled with the keyboard
+- A "Converting…" hint while a conversion is in flight and an "Offline" hint when the connection drops
 
 ### Changed
 
 - The `FAQPage` structured data moves from the home page to the guide, where the FAQ is visible
 - The help modal title is an `h2`, which keeps the heading order
 - API responses carry the `X-RateLimit-Limit` and `X-RateLimit-Remaining` headers
-- The footer shows the author's job title and areas of expertise, which the `Person` structured data now carries in the page language
 - The `HowTo` structured data is removed, Google no longer shows this rich result; `WebSite` gets an `alternateName` and pages an `og:site_name`
+- Errors (text too long, conversion paused) show as an alert above the output instead of replacing it; the last result stays visible, dimmed, and cannot be copied while the error shows
+- The Copy button has a visible label and reports a failed copy, selecting the text instead
+- The character counter reads "/ 100 000 caractères", counts like the server and turns amber at 90 %
+- Screen readers hear one "Conversion up to date" status after a pause instead of the whole output on every keystroke
+- The help modal traps focus, has a translucent backdrop, follows the light and dark palettes and states the heading and image limits
+- Larger touch targets for the header controls, clear and copy buttons; stronger contrast for the placeholder and feedback colours
+- The theme button tells which theme comes next; the layout uses the dynamic viewport height on mobile
+- The footer no longer lists the author's job title and expertise, and the `Person` structured data drops `jobTitle` and `knowsAbout` accordingly
 
 ### Fixed
 

@@ -29,7 +29,7 @@ class PagesTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Markdown to SPIP');
         $response->assertSee('Markdown');
-        $response->assertSee('Spip');
+        $response->assertSee('SPIP');
     }
 
     /**
@@ -359,15 +359,9 @@ class PagesTest extends TestCase
         $this->assertDoesNotMatchRegularExpression('/&#?\w+;/', $this->structuredDataBlock('/guide'));
     }
 
-    public function test_person_job_title_and_expertise_are_shown(): void
+    public function test_structured_data_person_carries_no_unshown_facts(): void
     {
-        $this->get('/')
-            ->assertSeeText('Ingénieur logiciel : développement Laravel, développement web, open source, Markdown, CMS SPIP')
-            ->assertSee('"jobTitle": "Ingénieur logiciel"', false);
-
-        $this->get('/en')
-            ->assertSeeText('Software engineer: Laravel development, web development, open source, Markdown, SPIP CMS')
-            ->assertSee('"jobTitle": "Software engineer"', false);
+        $this->get('/')->assertDontSee('"jobTitle"', false)->assertDontSee('"knowsAbout"', false);
     }
 
     public function test_home_links_to_the_guide(): void

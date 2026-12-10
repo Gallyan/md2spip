@@ -8,6 +8,7 @@ use App\Livewire\MarkdownToSpipPage;
 use App\Support\Stats;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Number;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -33,7 +34,7 @@ class MarkdownToSpipPageTest extends TestCase
             ->assertStatus(200)
             ->assertSee('Markdown to SPIP')
             ->assertSee('Markdown')
-            ->assertSee('Spip');
+            ->assertSee('SPIP');
     }
 
     /**
@@ -150,8 +151,14 @@ class MarkdownToSpipPageTest extends TestCase
         $tooLongText = str_repeat('a', $maxLength + 1);
 
         Livewire::test(MarkdownToSpipPage::class)
+            ->set('markdown', '**gras**')
             ->set('markdown', $tooLongText)
-            ->assertSee('Texte trop long');
+            ->assertSet('error', __('messages.errors.too_long', ['max' => Number::format(MarkdownToSpipPage::MAX_LENGTH)]))
+            ->assertSet('spip', '{{gras}}')
+            ->assertSee('Texte trop long')
+            ->set('markdown', '*italique*')
+            ->assertSet('error', '')
+            ->assertSet('spip', '{italique}');
     }
 
     /**
@@ -178,7 +185,8 @@ class MarkdownToSpipPageTest extends TestCase
 
         Livewire::test(MarkdownToSpipPage::class)
             ->set('markdown', 'Test')
-            ->assertSee('Trop de requêtes');
+            ->assertSet('spip', '')
+            ->assertSee('Conversion en pause quelques secondes');
     }
 
     /**

@@ -31,6 +31,11 @@ class MarkdownToSpipPage extends Component
     public string $spip = '';
 
     /**
+     * Why the last change was not converted; the previous SPIP output is kept.
+     */
+    public string $error = '';
+
+    /**
      * Triggered automatically on every Markdown text change.
      */
     public function updatedMarkdown(): void
@@ -44,9 +49,8 @@ class MarkdownToSpipPage extends Component
      */
     public function convert(): void
     {
-        // Size validation
         if (mb_strlen($this->markdown) > self::MAX_LENGTH) {
-            $this->spip = __('messages.errors.too_long', [
+            $this->error = __('messages.errors.too_long', [
                 'max' => (string) Number::format(self::MAX_LENGTH),
             ]);
 
@@ -54,7 +58,7 @@ class MarkdownToSpipPage extends Component
         }
 
         if (! $this->allow('markdown-convert', self::MAX_ATTEMPTS)) {
-            $this->spip = __('messages.errors.rate_limit', ['max' => self::MAX_ATTEMPTS]);
+            $this->error = __('messages.home.rate_limited');
             $this->dispatch(
                 'rate-limited',
                 retryIn: RateLimiter::availableIn($this->limiterKey('markdown-convert')),
@@ -66,6 +70,7 @@ class MarkdownToSpipPage extends Component
         $this->countSession();
 
         $this->spip = MarkdownToSpipConverter::convert($this->markdown);
+        $this->error = '';
 
         $this->rememberConversion();
     }
