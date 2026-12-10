@@ -27,8 +27,8 @@
 <meta property="og:locale" content="{{ __('messages.meta.og_locale') }}">
 <meta property="og:locale:alternate" content="{{ $isEn ? 'fr_FR' : 'en_GB' }}">
 <meta property="og:image" content="{{ asset('og-image.png') }}">
-<meta property="og:image:width" content="1320">
-<meta property="og:image:height" content="755">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="{{ __('messages.meta.image_alt') }}">
 
 {{-- Twitter Card --}}

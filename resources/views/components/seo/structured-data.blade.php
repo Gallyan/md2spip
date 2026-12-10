@@ -57,8 +57,8 @@
             "screenshot": {
                 "@@type": "ImageObject",
                 "url": {!! $json(asset('og-image.png')) !!},
-                "width": 1320,
-                "height": 755,
+                "width": 1200,
+                "height": 630,
                 "caption": {!! $json(__('messages.meta.image_alt')) !!}
             },
             "keywords": {!! $json(__('messages.seo.app_keywords')) !!},
