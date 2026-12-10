@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Guide: copy buttons on the SPIP example and the `curl` command, a "Try this example" link, a closing "Convert a text" button, the API error responses (400, 413, 429), a skip link, and a collapsible table of contents on mobile
 - Footer link back to the converter on every page but the converter itself
 - Footer marks the current page and gives its links a focus ring and larger touch targets on mobile
+- `/stats.json` serves the public counters (start date, totals, every recorded day)
+- Stats page: 7, 30 or 90 day period, a day-by-day figures table, a tooltip per day, and links to what is stored and to the counter code
 
 ### Changed
 
@@ -41,7 +43,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - The guide's syntax table is grouped by family and lists every accepted variant (`__bold__`, `+ item`, `1) item`…), each one checked against the converter by a test
 - The FAQ comes first with "What is SPIP?", states the anonymous counters as on the privacy section, and takes the length limit from the code; the guide calls the counted characters "characters copied", like the stats page
 - Guide prose is capped at 68 characters a line; FAQ answers lose their green rule; the mobile table of contents button is a labelled neutral chip
-- The legal notice is a single document: publisher and publication director, host, data, rights (with the CNIL), named cookies, free software and liability. It shares its privacy text with the guide, explains the hashed IP used for rate limiting and what the browser keeps, and shows a fixed update date
+- Stats page: each counter states what it counts and since when; the chart becomes one bar chart per counter with readable axes on mobile and today's bar marked as unfinished; API conversions are attached to the conversions tile; exact figures instead of `705.5k`; the page follows the reading-page width and spacing
+- The legal notice is a single document: publisher and publication director, host, data, rights (with the CNIL), named cookies, free software and liability. It shares its privacy text with the guide, explains the hashed IP used for rate limiting, the truncated IP kept one year in the access logs and what the browser keeps, and shows a fixed update date
 
 ### Fixed
 
