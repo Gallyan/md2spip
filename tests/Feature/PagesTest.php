@@ -240,7 +240,7 @@ class PagesTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('Usage statistics');
-        $response->assertSee('Last 30 days');
+        $response->assertSee('without recording any text or IP address');
     }
 
     public function test_english_contact_redirects(): void

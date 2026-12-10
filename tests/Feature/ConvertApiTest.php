@@ -96,7 +96,7 @@ class ConvertApiTest extends TestCase
     {
         Stats::increment(StatsCounter::ApiConversions, 1234);
 
-        $this->get('/stats')->assertSee("Conversions via l'API : ".Number::format(1234));
+        $this->get('/stats')->assertSee('+ '.Number::format(1234)." via l'API");
     }
 
     public function test_openapi_description_matches_the_endpoint(): void

@@ -1,138 +1,160 @@
 @use('Illuminate\Support\Number')
+@use('App\Support\StatsCounter')
 @php
     $isEn = \App\Support\LocaleUrls::isEnglish();
-    $dateFormat = $isEn ? 'm/d' : 'd/m';
+    $statsRoute = $isEn ? 'en.stats' : 'stats';
+    $guideRoute = $isEn ? 'en.guide' : 'guide';
+    $isEmpty = $since === null;
+    $card = 'bg-white dark:bg-slate-800/50 border border-gray-200 dark:border-slate-700 rounded-xl p-6 sm:p-8';
+    $link = 'text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300 underline underline-offset-2 rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500';
+    $bar = [
+        StatsCounter::Sessions->value => 'bg-slate-500 dark:bg-slate-400',
+        StatsCounter::Conversions->value => 'bg-emerald-700 dark:bg-emerald-400',
+        StatsCounter::Copies->value => 'bg-sky-600 dark:bg-sky-400',
+    ];
+    $todayBar = [
+        StatsCounter::Sessions->value => 'border-slate-500 dark:border-slate-400',
+        StatsCounter::Conversions->value => 'border-emerald-700 dark:border-emerald-400',
+        StatsCounter::Copies->value => 'border-sky-600 dark:border-sky-400',
+    ];
+    $kpis = [
+        [StatsCounter::Sessions, 'kpi_visits'],
+        [StatsCounter::Conversions, 'kpi_conversions'],
+        [StatsCounter::Copies, 'kpi_copies'],
+        [StatsCounter::TotalChars, 'kpi_chars'],
+    ];
+    $count = count($days);
+    $labelIndices = $count === 0 ? [] : range($count - 1, 0, -$labelStep);
+    $dayLabel = fn (array $day): string => $day['date']->translatedFormat(__('messages.stats.date_long'))
+        .($day['today'] ? ' ('.__('messages.stats.today').')' : '');
 @endphp
 <x-layouts.app :title="__('messages.stats.page_title')" robots="noindex, nofollow">
-    <main class="flex-1 max-w-5xl mx-auto px-6 py-12">
-        <x-page-header :back="__('messages.stats.back')" :title="__('messages.stats.h1')" />
+    <main class="flex-1 w-full min-w-0 max-w-4xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+        <x-page-header :back="__('messages.stats.back')" :title="__('messages.stats.h1')" margin="mb-10" />
 
-        {{-- KPI cards --}}
-        <section class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12" aria-label="{{ __('messages.stats.chart_kpi_aria') }}">
-            @php
-                $humanize = function (int $value): string {
-                    $format = fn (float $v, string $unit): string => Number::format($v, maxPrecision: 1).$unit;
-                    if ($value < 1000) {
-                        return (string) $value;
-                    }
-                    if ($value < 1_000_000) {
-                        return $format($value / 1000, 'k');
-                    }
-                    if ($value < 1_000_000_000) {
-                        return $format($value / 1_000_000, 'M');
-                    }
+        <p class="text-lg text-gray-700 dark:text-slate-200 max-w-[68ch] text-pretty mb-8">
+            {{ $isEmpty ? __('messages.stats.intro') : __('messages.stats.intro_since', ['date' => $since->translatedFormat(__('messages.stats.date_since'))]) }}
+            <a href="{{ route($guideRoute) }}#privacy" class="{{ $link }}">{{ __('messages.stats.privacy_link') }}</a>
+            <span aria-hidden="true">·</span>
+            <a href="https://github.com/Gallyan/md2spip/blob/main/app/Support/Stats.php" target="_blank" rel="noopener" class="{{ $link }}">{{ __('messages.stats.source_link') }}</a>
+            <span aria-hidden="true">·</span>
+            <a href="{{ route('stats.json') }}" class="{{ $link }}">{{ __('messages.stats.json_link') }}</a>
+        </p>
 
-                    return $format($value / 1_000_000_000, 'G');
-                };
-                $kpis = [
-                    ['value' => Number::format($totals['sessions']), 'sub' => __('messages.stats.kpi_visits')],
-                    ['value' => Number::format($totals['conversions']), 'sub' => __('messages.stats.kpi_conversions')],
-                    ['value' => Number::format($totals['copies']), 'sub' => __('messages.stats.kpi_copies')],
-                    ['value' => $humanize($totals['total_chars']), 'sub' => __('messages.stats.kpi_chars')],
-                ];
-            @endphp
-            @foreach ($kpis as $kpi)
-                <div class="bg-white dark:bg-slate-800/50 border border-gray-200 dark:border-slate-700 rounded-xl p-6">
-                    <p class="text-3xl font-bold text-emerald-600 dark:text-emerald-400 mb-1">{{ $kpi['value'] }}</p>
-                    <p class="text-base text-gray-700 dark:text-slate-300">{{ $kpi['sub'] }}</p>
+        <section class="grid sm:grid-cols-2 gap-6 mb-6" aria-label="{{ __('messages.stats.kpi_aria') }}">
+            @foreach ($kpis as [$counter, $key])
+                <div class="{{ $card }}">
+                    <p class="font-mono tabular-nums text-3xl font-bold {{ $isEmpty ? 'text-gray-500 dark:text-slate-400' : 'text-emerald-700 dark:text-emerald-400' }}">{{ Number::format($totals[$counter->value]) }}</p>
+                    <p class="mt-1 text-base font-semibold text-gray-900 dark:text-white">{{ __("messages.stats.{$key}") }}</p>
+                    @if ($counter === StatsCounter::Conversions && $totals[StatsCounter::ApiConversions->value] > 0)
+                        <p class="tabular-nums text-sm"><a href="{{ route($guideRoute) }}#api" class="{{ $link }}">{{ __('messages.stats.api_conversions', ['count' => Number::format($totals[StatsCounter::ApiConversions->value])]) }}</a></p>
+                    @endif
+                    <p class="mt-3 text-sm text-gray-600 dark:text-slate-300 text-pretty">{{ __("messages.stats.{$key}_def") }}</p>
                 </div>
             @endforeach
-            <p class="col-span-2 md:col-span-4 text-sm text-gray-600 dark:text-slate-300">
-                {{ __('messages.stats.api_conversions', ['count' => Number::format($totals['api_conversions'])]) }}
-            </p>
         </section>
 
-        {{-- Line chart --}}
-        <section class="bg-white dark:bg-slate-800/50 border border-gray-200 dark:border-slate-700 rounded-xl p-6 mb-8" aria-label="{{ __('messages.stats.chart_activity_aria') }}">
-            <div class="flex items-baseline justify-between mb-6">
-                <h2 class="text-2xl font-semibold text-gray-900 dark:text-white">{{ __('messages.stats.chart_title') }}</h2>
-                <div class="flex flex-wrap items-center gap-4 text-xs">
-                    <span class="inline-flex items-center gap-2 text-gray-600 dark:text-slate-300">
-                        <span class="inline-block w-4 h-0.5 bg-slate-400 dark:bg-slate-500"></span> {{ __('messages.stats.chart_legend_visits') }}
-                    </span>
-                    <span class="inline-flex items-center gap-2 text-gray-600 dark:text-slate-300">
-                        <span class="inline-block w-4 h-0.5 bg-emerald-500"></span> {{ __('messages.stats.chart_legend_conversions') }}
-                    </span>
-                    <span class="inline-flex items-center gap-2 text-gray-600 dark:text-slate-300">
-                        <span class="inline-block w-4 h-0.5 bg-sky-500"></span> {{ __('messages.stats.chart_legend_copies') }}
-                    </span>
-                </div>
+        <section class="{{ $card }}" aria-labelledby="activity-title">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+                <h2 id="activity-title" class="text-2xl font-semibold text-gray-900 dark:text-white">{{ __('messages.stats.activity_title') }}</h2>
+                @unless ($isEmpty)
+                    <nav aria-label="{{ __('messages.stats.period_aria') }}" class="inline-flex self-start rounded-lg border border-gray-200 dark:border-slate-700 p-1 gap-1">
+                        @foreach (\App\Http\Controllers\StatsController::PERIODS as $option)
+                            <a href="{{ route($statsRoute, $option === 30 ? [] : ['days' => $option]) }}"
+                               @if ($option === $period) aria-current="page" @endif
+                               class="px-3 py-1.5 rounded-md text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 {{ $option === $period ? 'bg-gray-200 dark:bg-slate-700 text-gray-900 dark:text-white font-medium' : 'text-gray-600 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-700/50 hover:text-gray-900 dark:hover:text-white' }}">{{ __('messages.stats.period', ['count' => $option]) }}</a>
+                        @endforeach
+                    </nav>
+                @endunless
             </div>
 
-            @if (empty($daily))
-                <p class="text-center text-gray-500 dark:text-slate-400 py-12">{{ __('messages.stats.empty') }}</p>
+            @if ($isEmpty)
+                <p class="text-gray-600 dark:text-slate-300">{{ __('messages.stats.empty') }}</p>
             @else
-                @php
-                    $chartWidth = 800;
-                    $chartHeight = 220;
-                    $padBottom = 36;
-                    $padTop = 10;
-                    $padLeft = 32;
-                    $padRight = 18;
-                    $rawMax = max(
-                        max(array_column($daily, 'sessions') ?: [0]),
-                        max(array_column($daily, 'conversions') ?: [0]),
-                        max(array_column($daily, 'copies') ?: [0]),
-                        1
-                    );
-                    $ticks = \App\Support\ChartAxis::ticks($rawMax);
-                    $niceMax = end($ticks);
-                    $tickCount = count($ticks) - 1;
-                    $innerWidth = $chartWidth - $padLeft - $padRight;
-                    $stepX = count($daily) > 1 ? $innerWidth / (count($daily) - 1) : 0;
-                    $maxLabels = 7;
-                    $labelIndices = [];
-                    for ($k = 0; $k < $maxLabels; $k++) {
-                        $labelIndices[] = (int) round($k * (count($daily) - 1) / max(1, $maxLabels - 1));
-                    }
-                    $labelIndices = array_unique($labelIndices);
-
-                    $project = function (int $value) use ($niceMax, $chartHeight, $padTop): float {
-                        return $chartHeight - ($value / $niceMax) * ($chartHeight - $padTop);
-                    };
-
-                    $series = [
-                        ['key' => 'sessions', 'label' => $isEn ? 'visit' : 'visite', 'class' => 'stroke-slate-400 dark:stroke-slate-500'],
-                        ['key' => 'conversions', 'label' => $isEn ? 'conversion' : 'conversion', 'class' => 'stroke-emerald-500'],
-                        ['key' => 'copies', 'label' => $isEn ? 'copy' : 'copie', 'class' => 'stroke-sky-500'],
-                    ];
-                @endphp
-                <svg viewBox="0 0 {{ $chartWidth }} {{ $chartHeight + $padBottom }}" class="w-full h-auto" role="img" aria-label="{{ __('messages.stats.chart_label_aria') }}">
-                    @foreach ($ticks as $t => $value)
-                        @php
-                            $y = $chartHeight - ($t / $tickCount) * ($chartHeight - $padTop);
-                        @endphp
-                        <line x1="{{ $padLeft }}" y1="{{ round($y, 2) }}" x2="{{ $chartWidth }}" y2="{{ round($y, 2) }}" stroke="currentColor" stroke-opacity="{{ $t === 0 ? '0.2' : '0.08' }}" stroke-width="1" />
-                        <text x="{{ $padLeft - 8 }}" y="{{ round($y + 4, 2) }}" text-anchor="end" class="fill-gray-600 dark:fill-slate-300" font-size="12">{{ Number::format($value) }}</text>
-                    @endforeach
-
+                <div class="space-y-8">
                     @foreach ($series as $serie)
                         @php
-                            $points = [];
-                            foreach ($daily as $i => $d) {
-                                $x = $padLeft + $i * $stepX;
-                                $y = $project($d[$serie['key']]);
-                                $points[] = round($x, 2).','.round($y, 2);
-                            }
+                            $key = $serie['counter']->value;
+                            $top = end($serie['ticks']);
                         @endphp
-                        <polyline points="{{ implode(' ', $points) }}" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" class="{{ $serie['class'] }}" />
-                        @foreach ($daily as $i => $d)
-                            <circle cx="{{ round($padLeft + $i * $stepX, 2) }}" cy="{{ round($project($d[$serie['key']]), 2) }}" r="6" fill="transparent">
-                                <title>{{ $d['date'] }} — {{ $d[$serie['key']] }} {{ $serie['label'] }}{{ $d[$serie['key']] > 1 ? 's' : '' }}</title>
-                            </circle>
-                        @endforeach
+                        <div>
+                            <div class="flex items-baseline justify-between gap-4 mb-3">
+                                <h3 class="text-base font-semibold text-gray-900 dark:text-white">{{ __("messages.stats.series_title.{$key}") }}</h3>
+                                <p class="tabular-nums text-sm text-gray-600 dark:text-slate-300">{{ __('messages.stats.series_total', ['total' => Number::format($serie['total']), 'days' => $period]) }}</p>
+                            </div>
+                            <div class="flex gap-2" aria-hidden="true">
+                                <div class="relative w-8 shrink-0 h-24 font-mono tabular-nums text-xs text-gray-600 dark:text-slate-300">
+                                    @foreach ($serie['ticks'] as $tick)
+                                        <span class="absolute right-0 translate-y-1/2" style="bottom: {{ $tick / $top * 100 }}%">{{ Number::format($tick) }}</span>
+                                    @endforeach
+                                </div>
+                                <div class="relative flex-1 h-24">
+                                    @foreach ($serie['ticks'] as $tick)
+                                        <div class="absolute inset-x-0 border-t {{ $tick === 0 ? 'border-gray-300 dark:border-slate-600' : 'border-gray-100 dark:border-slate-700/60' }}" style="bottom: {{ $tick / $top * 100 }}%"></div>
+                                    @endforeach
+                                    <div class="absolute inset-0 flex items-end gap-px">
+                                        @foreach ($days as $i => $day)
+                                            @php
+                                                $value = $day['values'][$key];
+                                                $height = $value === 0 ? 0 : max(3, $value / $top * 100);
+                                                $tipPosition = match (true) {
+                                                    $i < $count / 3 => 'left-0',
+                                                    $i >= $count * 2 / 3 => 'right-0',
+                                                    default => 'left-1/2 -translate-x-1/2',
+                                                };
+                                            @endphp
+                                            <div class="group relative flex-1 h-full flex items-end rounded-t-sm hover:bg-gray-100 dark:hover:bg-slate-700/50">
+                                                <div class="w-full rounded-t-sm {{ $day['today'] ? "border-2 border-b-0 border-dashed {$todayBar[$key]}" : $bar[$key] }}" style="height: {{ round($height, 2) }}%"></div>
+                                                <span class="pointer-events-none absolute bottom-full mb-1 {{ $tipPosition }} z-10 hidden group-hover:block whitespace-nowrap rounded-md bg-gray-900 dark:bg-slate-700 px-2 py-1 text-xs text-white">
+                                                    {{ __('messages.stats.tip', ['date' => $dayLabel($day), 'value' => trans_choice("messages.stats.series_value.{$key}", $value, ['count' => Number::format($value)])]) }}
+                                                </span>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     @endforeach
 
-                    @foreach ($labelIndices as $i)
-                        <text x="{{ round($padLeft + $i * $stepX, 2) }}" y="{{ $chartHeight + 22 }}" text-anchor="middle" class="fill-gray-600 dark:fill-slate-300" font-size="14">{{ \Carbon\Carbon::parse($daily[$i]['date'])->format($dateFormat) }}</text>
-                    @endforeach
-                </svg>
+                    <div class="flex gap-2 -mt-6" aria-hidden="true">
+                        <div class="w-8 shrink-0"></div>
+                        <div class="relative flex-1 h-5 font-mono tabular-nums text-xs text-gray-600 dark:text-slate-300">
+                            @foreach ($labelIndices as $k => $i)
+                                <span class="absolute top-0 -translate-x-1/2 whitespace-nowrap {{ $k % 2 === 1 ? 'max-sm:hidden' : '' }}" style="left: {{ round(($i + 0.5) / $count * 100, 3) }}%">{{ $days[$i]['date']->format(__('messages.stats.date_short')) }}</span>
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
+
+                <p class="mt-6 text-sm text-gray-600 dark:text-slate-300">{{ __('messages.stats.today_note') }}</p>
+
+                <details class="mt-6">
+                    <summary class="cursor-pointer text-sm font-medium text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300 rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">{{ __('messages.stats.data_toggle') }}</summary>
+                    <div class="mt-4 overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead>
+                                <tr class="border-b border-gray-200 dark:border-slate-700 text-left text-gray-900 dark:text-white">
+                                    <th scope="col" class="py-2 pr-4 font-semibold">{{ __('messages.stats.table_date') }}</th>
+                                    @foreach ($series as $serie)
+                                        <th scope="col" class="py-2 pl-4 font-semibold text-right">{{ __("messages.stats.series_title.{$serie['counter']->value}") }}</th>
+                                    @endforeach
+                                </tr>
+                            </thead>
+                            <tbody class="text-gray-700 dark:text-slate-200">
+                                @foreach (array_reverse($days) as $day)
+                                    <tr class="border-b border-gray-100 dark:border-slate-700/60">
+                                        <th scope="row" class="py-1.5 pr-4 font-normal text-left whitespace-nowrap">{{ $dayLabel($day) }}</th>
+                                        @foreach ($series as $serie)
+                                            <td class="py-1.5 pl-4 text-right font-mono tabular-nums">{{ Number::format($day['values'][$serie['counter']->value]) }}</td>
+                                        @endforeach
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </details>
             @endif
         </section>
-
-        <footer class="text-center text-xs text-gray-500 dark:text-slate-400 pt-8 border-t border-gray-300 dark:border-slate-700">
-            <p>{{ __('messages.stats.footer_note') }}</p>
-        </footer>
     </main>
 
     <x-site-footer />

@@ -61,6 +61,7 @@ Rules:
 - `/guide` and `/en/guide` — worked example, syntax reference, limits, privacy, FAQ, API
 - `/openapi.json` — OpenAPI description of the API
 - `/stats` and `/en/stats` — public usage counters (noindex)
+- `/stats.json` — the same counters as JSON: start date, totals, one entry per recorded day
 - `/mentions-legales` and `/en/legal` — legal notice (noindex)
 - `/sitemap.xml`, `/robots.txt`
 
@@ -76,7 +77,7 @@ Rules:
 
 - Text is sent to the server for conversion, never stored nor logged.
 - No tracking, no analytics, no advertising cookies. Only the Laravel session cookie on the web pages (CSRF); the API sets no cookie.
-- The server stores anonymous counters per day: visits, conversions, copies, copied characters, API conversions. They are public on `/stats`.
+- The server stores anonymous counters per day: visits, conversions, copies, copied characters, API conversions. They are public on `/stats` and `/stats.json`.
 - IP addresses are only short-lived rate-limiting keys in the cache.
 
 ## Technical stack
