@@ -2,10 +2,10 @@
     $locale = \App\Support\LocaleUrls::locale();
     $currentUrl = \App\Support\LocaleUrls::current();
     $isGuide = request()->routeIs('guide', 'en.guide');
-    $faqs = (array) __('messages.seo.faqs');
-    $howToSteps = (array) __('messages.seo.how_to_steps');
-    $features = (array) __('messages.seo.features');
-    $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR;
+    $home = url('/');
+    $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR;
+    $json = fn (mixed $value): string => json_encode($value, $jsonFlags);
+    $social = collect(config('legal.social'))->filter()->values();
 @endphp
 <script type="application/ld+json">
 {
@@ -13,63 +13,57 @@
     "@@graph": [
         {
             "@@type": "WebSite",
-            "@@id": "{{ url('/') }}/#website",
-            "name": "{{ config('app.name') }}",
-            "url": "{{ url('/') }}",
-            "description": "{{ __('messages.meta.description_short') }}",
+            "@@id": {!! $json("{$home}/#website") !!},
+            "name": {!! $json(config('app.name')) !!},
+            "alternateName": "markdown2spip",
+            "url": {!! $json($home) !!},
+            "description": {!! $json(__('messages.meta.description_short')) !!},
             "inLanguage": ["fr", "en"],
-            "publisher": { "@@id": "{{ url('/') }}/#person" }
+            "publisher": { "@@id": {!! $json("{$home}/#person") !!} }
         },
         {
             "@@type": "Person",
-            "@@id": "{{ url('/') }}/#person",
-            "name": "{{ config('legal.editor_name') }}",
-            "url": "{{ config('legal.social.website', 'https://www.orsal.fr') }}",
-            "jobTitle": "Software Engineer",
-            "knowsAbout": ["Laravel development", "web development", "open source", "Markdown", "SPIP CMS"]@if(collect(config('legal.social'))->filter()->isNotEmpty())
-            ,"sameAs": {!! json_encode(collect(config('legal.social'))->filter()->values(), $jsonFlags) !!}
-            @endif
+            "@@id": {!! $json("{$home}/#person") !!},
+            "name": {!! $json(config('legal.editor_name')) !!},
+            "url": {!! $json(config('legal.social.website') ?? 'https://www.orsal.fr') !!},
+            "jobTitle": {!! $json(__('messages.seo.person.job_title')) !!},
+            "knowsAbout": {!! $json(__('messages.seo.person.knows_about')) !!}@if ($social->isNotEmpty()),
+            "sameAs": {!! $json($social) !!}@endif
+
         },
         @if ($isGuide)
         {
             "@@type": "FAQPage",
-            "@@id": "{{ $currentUrl }}#faq",
-            "inLanguage": "{{ $locale }}",
-            "mainEntity": [
-                @foreach ($faqs as $faq)
-                {
-                    "@@type": "Question",
-                    "name": {!! json_encode($faq['q'], $jsonFlags) !!},
-                    "acceptedAnswer": {
-                        "@@type": "Answer",
-                        "text": {!! json_encode($faq['a'], $jsonFlags) !!}
-                    }
-                }@if(! $loop->last),@endif
-                @endforeach
-            ]
+            "@@id": {!! $json("{$currentUrl}#faq") !!},
+            "inLanguage": {!! $json($locale) !!},
+            "mainEntity": {!! $json(collect((array) __('messages.seo.faqs'))->map(fn (array $faq): array => [
+                '@type' => 'Question',
+                'name' => $faq['q'],
+                'acceptedAnswer' => ['@type' => 'Answer', 'text' => $faq['a']],
+            ])->values()) !!}
         }
         @else
         {
             "@@type": ["WebApplication", "SoftwareApplication"],
-            "@@id": "{{ url('/') }}/#application",
-            "name": "{{ config('app.name') }}",
+            "@@id": {!! $json("{$home}/#application") !!},
+            "name": {!! $json(config('app.name')) !!},
             "alternateName": "markdown2spip",
-            "description": "{{ __('messages.seo.app_description') }}",
-            "url": "{{ $currentUrl }}",
+            "description": {!! $json(__('messages.seo.app_description')) !!},
+            "url": {!! $json($currentUrl) !!},
             "applicationCategory": "UtilitiesApplication",
             "applicationSubCategory": "Text conversion tool",
             "operatingSystem": "Any",
             "browserRequirements": "Requires JavaScript",
-            "inLanguage": "{{ $locale }}",
-            "image": "{{ asset('og-image.png') }}",
+            "inLanguage": {!! $json($locale) !!},
+            "image": {!! $json(asset('og-image.png')) !!},
             "screenshot": {
                 "@@type": "ImageObject",
-                "url": "{{ asset('og-image.png') }}",
+                "url": {!! $json(asset('og-image.png')) !!},
                 "width": 1320,
                 "height": 755,
-                "caption": "{{ __('messages.meta.image_alt') }}"
+                "caption": {!! $json(__('messages.meta.image_alt')) !!}
             },
-            "keywords": "{{ __('messages.seo.app_keywords') }}",
+            "keywords": {!! $json(__('messages.seo.app_keywords')) !!},
             "dateCreated": "2026-01-01",
             "datePublished": "2026-01-15",
             "isAccessibleForFree": true,
@@ -85,39 +79,21 @@
                 "price": "0",
                 "priceCurrency": "EUR"
             },
-            "featureList": {!! json_encode($features, $jsonFlags) !!},
+            "featureList": {!! $json((array) __('messages.seo.features')) !!},
             "potentialAction": {
                 "@@type": "CreateAction",
                 "target": {
                     "@@type": "EntryPoint",
-                    "urlTemplate": "{{ url('/') }}",
+                    "urlTemplate": {!! $json($home) !!},
                     "actionPlatform": [
                         "http://schema.org/DesktopWebPlatform",
                         "http://schema.org/MobileWebPlatform"
                     ]
                 }
             },
-            "author": { "@@id": "{{ url('/') }}/#person" },
-            "creator": { "@@id": "{{ url('/') }}/#person" },
-            "publisher": { "@@id": "{{ url('/') }}/#person" }
-        },
-        {
-            "@@type": "HowTo",
-            "@@id": "{{ url('/') }}/#howto",
-            "inLanguage": "{{ $locale }}",
-            "name": {!! json_encode(__('messages.seo.how_to_name'), $jsonFlags) !!},
-            "description": {!! json_encode(__('messages.seo.how_to_description'), $jsonFlags) !!},
-            "totalTime": "PT10S",
-            "step": [
-                @foreach ($howToSteps as $i => $step)
-                {
-                    "@@type": "HowToStep",
-                    "position": {{ $i + 1 }},
-                    "name": {!! json_encode($step['name'], $jsonFlags) !!},
-                    "text": {!! json_encode($step['text'], $jsonFlags) !!}
-                }@if(! $loop->last),@endif
-                @endforeach
-            ]
+            "author": { "@@id": {!! $json("{$home}/#person") !!} },
+            "creator": { "@@id": {!! $json("{$home}/#person") !!} },
+            "publisher": { "@@id": {!! $json("{$home}/#person") !!} }
         }
         @endif
     ]

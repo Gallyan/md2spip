@@ -19,11 +19,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - The `FAQPage` structured data moves from the home page to the guide, where the FAQ is visible
 - The help modal title is an `h2`, which keeps the heading order
 - API responses carry the `X-RateLimit-Limit` and `X-RateLimit-Remaining` headers
+- The footer shows the author's job title and areas of expertise, which the `Person` structured data now carries in the page language
+- The `HowTo` structured data is removed, Google no longer shows this rich result; `WebSite` gets an `alternateName` and pages an `og:site_name`
 
 ### Fixed
 
 - Emphasis no longer spans several lines, underscores inside a word (`snake_case`) and isolated asterisks (`2 * 3`) are no longer read as italics
 - `![alt](url)` no longer produces a broken `![alt->url]`
+- Structured data strings are JSON-encoded, so apostrophes no longer show up as `&#039;` entities
 - `/contact` answers 404 when no contact address is configured, instead of an empty `mailto:` link, and the legal notice no longer falls back to the mail sender address
 
 ### Security

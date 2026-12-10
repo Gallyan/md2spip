@@ -19,8 +19,6 @@ return [
     'seo' => [
         'app_description' => 'Convertisseur en ligne gratuit pour transformer du Markdown en syntaxe SPIP. Instantané, sans inscription, respectueux de la vie privée.',
         'app_keywords' => 'markdown, spip, convertisseur, conversion, syntaxe SPIP, mise en forme',
-        'how_to_name' => 'Comment convertir du Markdown vers SPIP',
-        'how_to_description' => 'Convertissez instantanément votre texte Markdown vers la syntaxe SPIP en quelques étapes.',
         'features' => [
             'Conversion Markdown vers SPIP en temps réel',
             'Interface split-view (saisie / résultat)',
@@ -38,10 +36,9 @@ return [
             ['q' => 'Puis-je utiliser Markdown to SPIP hors ligne ?', 'a' => 'Oui : installez-le sur votre machine à partir du code source.', 'link' => ['label' => 'Code source sur GitHub', 'url' => 'https://github.com/Gallyan/md2spip']],
             ['q' => "Qu'est-ce que SPIP ?", 'a' => 'SPIP (Système de Publication pour Internet Partagé) est un CMS libre français, répandu chez les institutions et les associations. Il a sa propre syntaxe de mise en forme.', 'link' => ['label' => 'spip.net, le site officiel', 'url' => 'https://www.spip.net/fr']],
         ],
-        'how_to_steps' => [
-            ['name' => 'Coller le Markdown', 'text' => 'Collez ou tapez votre texte Markdown dans la zone de gauche.'],
-            ['name' => 'Voir le résultat SPIP', 'text' => "La conversion en syntaxe SPIP s'affiche automatiquement et en temps réel à droite."],
-            ['name' => 'Copier le résultat', 'text' => 'Cliquez sur le bouton « Copier » pour récupérer le texte SPIP dans votre presse-papier.'],
+        'person' => [
+            'job_title' => 'Ingénieur logiciel',
+            'knows_about' => ['développement Laravel', 'développement web', 'open source', 'Markdown', 'CMS SPIP'],
         ],
     ],
 
@@ -81,6 +78,7 @@ return [
         'open_source' => 'Projet open source',
         'created_by' => 'Créé par',
         'year_suffix' => 'en 2026',
+        'expertise' => ':job_title : :topics',
         'github_aria' => 'Code source sur GitHub',
         'guide' => 'Guide',
         'api' => 'API',

@@ -20,6 +20,7 @@
 
 {{-- Open Graph --}}
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="{{ config('app.name') }}">
 <meta property="og:title" content="{{ $title ?? __('messages.meta.og_title') }}">
 <meta property="og:description" content="{{ $description ?? __('messages.meta.og_description') }}">
 <meta property="og:url" content="{{ $currentUrl }}">

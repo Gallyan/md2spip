@@ -345,22 +345,29 @@ class PagesTest extends TestCase
 
     /**
      * Verifies that the FAQ structured data is on the guide, where the FAQ is
-     * visible, and no longer on the home page.
+     * visible, and that the deprecated HowTo node is gone.
      */
     public function test_faq_structured_data_is_only_on_the_guide(): void
     {
-        $guide = $this->get('/guide');
-        $guide->assertSee('"@type": "FAQPage"', false);
-        $guide->assertDontSee('"@type": "HowTo"', false);
+        $this->assertSame(['WebSite', 'Person', 'FAQPage'], $this->structuredDataTypes('/guide'));
+        $this->assertSame(['WebSite', 'Person', 'WebApplication'], $this->structuredDataTypes('/'));
+    }
 
-        $pattern = '#<script type="application/ld\+json">(.*?)</script>#s';
-        $matched = preg_match($pattern, (string) $guide->getContent(), $matches);
-        $this->assertSame(1, $matched);
-        $this->assertIsArray(json_decode($matches[1], true, flags: JSON_THROW_ON_ERROR));
+    public function test_structured_data_strings_carry_no_html_entities(): void
+    {
+        $this->assertDoesNotMatchRegularExpression('/&#?\w+;/', $this->structuredDataBlock('/'));
+        $this->assertDoesNotMatchRegularExpression('/&#?\w+;/', $this->structuredDataBlock('/guide'));
+    }
 
-        $home = $this->get('/');
-        $home->assertDontSee('"@type": "FAQPage"', false);
-        $home->assertSee('"@type": "HowTo"', false);
+    public function test_person_job_title_and_expertise_are_shown(): void
+    {
+        $this->get('/')
+            ->assertSeeText('Ingénieur logiciel : développement Laravel, développement web, open source, Markdown, CMS SPIP')
+            ->assertSee('"jobTitle": "Ingénieur logiciel"', false);
+
+        $this->get('/en')
+            ->assertSeeText('Software engineer: Laravel development, web development, open source, Markdown, SPIP CMS')
+            ->assertSee('"jobTitle": "Software engineer"', false);
     }
 
     public function test_home_links_to_the_guide(): void
@@ -418,5 +425,25 @@ class PagesTest extends TestCase
     {
         $this->get('/guide')->assertSee('développé par <a href="https://www.orsal.fr"', false);
         $this->get('/en/guide')->assertSee('developed by <a href="https://www.orsal.fr"', false);
+    }
+
+    private function structuredDataBlock(string $uri): string
+    {
+        $matched = preg_match('#<script type="application/ld\+json">(.*?)</script>#s', (string) $this->get($uri)->getContent(), $matches);
+
+        $this->assertSame(1, $matched);
+
+        return $matches[1];
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function structuredDataTypes(string $uri): array
+    {
+        /** @var array{'@graph': list<array{'@type': string|list<string>}>} $data */
+        $data = json_decode($this->structuredDataBlock($uri), true, flags: JSON_THROW_ON_ERROR);
+
+        return array_map(fn (array $node): string => is_array($node['@type']) ? $node['@type'][0] : $node['@type'], $data['@graph']);
     }
 }

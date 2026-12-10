@@ -19,8 +19,6 @@ return [
     'seo' => [
         'app_description' => 'Free online converter that turns Markdown into SPIP syntax. Instant, no signup, privacy-friendly.',
         'app_keywords' => 'markdown, spip, converter, conversion, SPIP syntax, formatting',
-        'how_to_name' => 'How to convert Markdown to SPIP',
-        'how_to_description' => 'Convert your Markdown text to SPIP syntax instantly in a few steps.',
         'features' => [
             'Real-time Markdown to SPIP conversion',
             'Split-view interface (input / output)',
@@ -38,10 +36,9 @@ return [
             ['q' => 'Can I use Markdown to SPIP offline?', 'a' => 'Yes: install it on your machine from the source code.', 'link' => ['label' => 'Source code on GitHub', 'url' => 'https://github.com/Gallyan/md2spip']],
             ['q' => 'What is SPIP?', 'a' => 'SPIP (Système de Publication pour Internet Partagé) is a free French CMS, common among public institutions and non-profits. It has its own markup syntax.', 'link' => ['label' => 'spip.net, the official site', 'url' => 'https://www.spip.net/en']],
         ],
-        'how_to_steps' => [
-            ['name' => 'Paste the Markdown', 'text' => 'Paste or type your Markdown text in the left-hand pane.'],
-            ['name' => 'See the SPIP result', 'text' => 'The SPIP conversion appears automatically and in real time on the right.'],
-            ['name' => 'Copy the result', 'text' => 'Click the "Copy" button to grab the SPIP text into your clipboard.'],
+        'person' => [
+            'job_title' => 'Software engineer',
+            'knows_about' => ['Laravel development', 'web development', 'open source', 'Markdown', 'SPIP CMS'],
         ],
     ],
 
@@ -81,6 +78,7 @@ return [
         'open_source' => 'Open source project',
         'created_by' => 'Created by',
         'year_suffix' => 'in 2026',
+        'expertise' => ':job_title: :topics',
         'github_aria' => 'Source code on GitHub',
         'guide' => 'Guide',
         'api' => 'API',
