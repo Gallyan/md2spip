@@ -38,7 +38,7 @@ Use `--data-binary`, not `-d`: `-d` strips the line breaks, which carry the Mark
 | `***both***` or `___both___` | `{{ { both } }}` |
 | `~~strike~~` | `<del>strike</del>` |
 | `` `code` `` | `<code>code</code>` |
-| fenced code block, with or without language | `<code>…</code>` (language dropped, content left untouched) |
+| fenced code block on several lines, with or without language | `<cadre>…</cadre>` (language dropped, content left untouched); a one-line fence gives `<code>…</code>` |
 | `[text](url "title")` | `[text->url]` (title dropped) |
 | `<https://url>` | `[->https://url]` |
 | `![alt](url)` | `[alt->url]` (SPIP images are attached documents) |
@@ -47,7 +47,7 @@ Use `--data-binary`, not `-d`: `-d` strips the line breaks, which carry the Mark
 | indented items | `-** item`, `-## item`… (depth from indentation) |
 | `---`, `***` or `___` | `----` |
 | `\| a \| b \|` + `\|---\|---\|` | `\| {{a}} \| {{b}} \|` (header in bold, separator removed) |
-| `> quote` | `<quote>quote</quote>` |
+| `> quote` | `<quote>quote</quote>`; consecutive `>` lines make one `<quote>` |
 | `text[^1]` + `[^1]: note` | `text[[note]]` |
 
 Rules:

@@ -224,13 +224,13 @@ class MarkdownToSpipPageTest extends TestCase
     }
 
     /**
-     * Verifies code block conversion (``` → <code>...</code>).
+     * Verifies code block conversion (``` → <cadre>...</cadre>).
      */
     public function test_converts_code_blocks(): void
     {
         Livewire::test(MarkdownToSpipPage::class)
             ->set('markdown', "```\ncode\n```")
-            ->assertSet('spip', "<code>\ncode\n</code>");
+            ->assertSet('spip', "<cadre>\ncode\n</cadre>");
     }
 
     /**

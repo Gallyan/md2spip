@@ -44,13 +44,13 @@ class MarkdownToSpipConverter
         '/\[([^\]]+)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/u' => '[$1->$2]',
         // <url> → [->url]
         '/<(https?:\/\/[^>\s]+)>/u' => '[->$1]',
-        // > text → <quote>text</quote>
-        '/^>\s*(.+)$/mu' => '<quote>$1</quote>',
     ];
 
     private const LIST_ITEM = '/^([ \t]*)([-*+]|\d+[.)])[ \t]+(.*)$/';
 
     private const HORIZONTAL_RULE = '/^ {0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$/';
+
+    private const QUOTE_LINE = '/^>[ \t]?(.*)$/';
 
     private const TABLE_SEPARATOR = '/^[ \t]*\|?[ \t]*:?-+:?[ \t]*(?:\|[ \t]*:?-+:?[ \t]*)*\|?[ \t]*$/';
 
@@ -89,7 +89,8 @@ class MarkdownToSpipConverter
         $codeBlocks = [];
         $index = 0;
 
-        // Fenced blocks, dropping the optional language name (```js, ```php, etc.)
+        // Fenced blocks become SPIP <cadre> blocks, dropping the optional
+        // language name (```js, ```php, etc.); a one-line fence stays inline code
         $text = preg_replace_callback(
             '/```(?:\w+)?\n?(.+?)```/s',
             function (array $matches) use (&$codeBlocks, &$index): string {
@@ -97,7 +98,7 @@ class MarkdownToSpipConverter
                 $content = $matches[1];
 
                 $codeBlocks[$placeholder] = str_contains($content, "\n")
-                    ? '<code>'."\n".trim($content)."\n".'</code>'
+                    ? '<cadre>'."\n".trim($content)."\n".'</cadre>'
                     : '<code>'.$content.'</code>';
 
                 $index++;
@@ -123,7 +124,8 @@ class MarkdownToSpipConverter
     }
 
     /**
-     * Move each footnote definition into the place where it is referenced.
+     * Move each footnote definition into the place where it is referenced, and
+     * drop the definition lines with the blank lines they leave behind.
      * References without a definition are left untouched.
      */
     private static function resolveFootnotes(string $text): string
@@ -131,7 +133,7 @@ class MarkdownToSpipConverter
         $footnotes = [];
 
         $text = preg_replace_callback(
-            '/^\[\^([^\]]+)\]:\s*(.+)$/m',
+            '/^\[\^([^\]]+)\]:[ \t]*(.+)(?:\n|$)/m',
             function (array $matches) use (&$footnotes): string {
                 $footnotes[$matches[1]] = trim($matches[2]);
 
@@ -139,6 +141,10 @@ class MarkdownToSpipConverter
             },
             $text
         ) ?? $text;
+
+        if ($footnotes !== []) {
+            $text = rtrim(preg_replace('/\n{3,}/', "\n\n", $text) ?? $text, "\n");
+        }
 
         return preg_replace_callback(
             '/\[\^([^\]]+)\]/',
@@ -152,8 +158,9 @@ class MarkdownToSpipConverter
     }
 
     /**
-     * Convert the line-based structures (horizontal rules, tables, lists)
-     * before the inline rules, so that list bullets are not read as emphasis.
+     * Convert the line-based structures (horizontal rules, tables, lists,
+     * blockquotes) before the inline rules, so that list bullets are not read
+     * as emphasis. Consecutive quoted lines make a single <quote>.
      */
     private static function convertBlocks(string $text): string
     {
@@ -181,6 +188,25 @@ class MarkdownToSpipConverter
                     $output[] = self::tableRow($lines[$i]);
                 }
 
+                $indents = [];
+
+                continue;
+            }
+
+            if (preg_match(self::QUOTE_LINE, $line)) {
+                $start = $i;
+                $quoted = [];
+
+                while ($i < $count && preg_match(self::QUOTE_LINE, $lines[$i], $quote)) {
+                    $quoted[] = $quote[1];
+                    $i++;
+                }
+
+                $i--;
+                $content = trim(implode("\n", $quoted));
+                $output[] = $content === ''
+                    ? implode("\n", array_slice($lines, $start, $i - $start + 1))
+                    : "<quote>{$content}</quote>";
                 $indents = [];
 
                 continue;

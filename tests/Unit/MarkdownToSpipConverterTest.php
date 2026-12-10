@@ -139,13 +139,33 @@ class MarkdownToSpipConverterTest extends TestCase
         $this->assertEquals($expected, MarkdownToSpipConverter::convert($markdown));
     }
 
+    public function test_consecutive_quoted_lines_make_a_single_quote(): void
+    {
+        $markdown = "> Première ligne\n> **seconde**\n>\n> Autre paragraphe\n\nSuite";
+        $expected = "<quote>Première ligne\n{{seconde}}\n\nAutre paragraphe</quote>\n\nSuite";
+
+        $this->assertEquals($expected, MarkdownToSpipConverter::convert($markdown));
+    }
+
+    public function test_a_lone_quote_marker_stays_unchanged(): void
+    {
+        $this->assertEquals('>', MarkdownToSpipConverter::convert('>'));
+    }
+
+    public function test_a_footnote_definition_between_paragraphs_leaves_one_blank_line(): void
+    {
+        $markdown = "Texte[^1].\n\n[^1]: note\n\nSuite";
+
+        $this->assertEquals("Texte[[note]].\n\nSuite", MarkdownToSpipConverter::convert($markdown));
+    }
+
     /**
-     * Verifies code block conversion (``` → <code>...</code>).
+     * Verifies code block conversion (``` → <cadre>...</cadre>).
      */
     public function test_converts_code_blocks(): void
     {
         $markdown = "Exemple de code:\n\n```\nfunction hello() {\n  return 'world';\n}\n```";
-        $expected = "Exemple de code:\n\n<code>\nfunction hello() {\n  return 'world';\n}\n</code>";
+        $expected = "Exemple de code:\n\n<cadre>\nfunction hello() {\n  return 'world';\n}\n</cadre>";
 
         $this->assertEquals($expected, MarkdownToSpipConverter::convert($markdown));
     }
@@ -168,7 +188,7 @@ class MarkdownToSpipConverterTest extends TestCase
     public function test_converts_footnotes(): void
     {
         $markdown = "Texte avec note[^1] et autre note[^2].\n\n[^1]: Première note\n[^2]: Deuxième note";
-        $expected = "Texte avec note[[Première note]] et autre note[[Deuxième note]].\n\n\n";
+        $expected = 'Texte avec note[[Première note]] et autre note[[Deuxième note]].';
 
         $this->assertEquals($expected, MarkdownToSpipConverter::convert($markdown));
     }
@@ -179,7 +199,7 @@ class MarkdownToSpipConverterTest extends TestCase
     public function test_converts_single_footnote(): void
     {
         $markdown = "Un texte[^ref].\n\n[^ref]: Contenu de la note";
-        $expected = "Un texte[[Contenu de la note]].\n\n";
+        $expected = 'Un texte[[Contenu de la note]].';
 
         $this->assertEquals($expected, MarkdownToSpipConverter::convert($markdown));
     }
@@ -203,7 +223,7 @@ class MarkdownToSpipConverterTest extends TestCase
     public function test_complex_document_with_footnotes(): void
     {
         $markdown = "# Titre\n\nParagraphe avec note[^1].\n\n## Sous-titre\n\n**Gras** avec note[^2].\n\n[^1]: Note importante\n[^2]: Autre note";
-        $expected = "{{{Titre}}}\n\nParagraphe avec note[[Note importante]].\n\n{{Sous-titre}}\n\n{{Gras}} avec note[[Autre note]].\n\n\n";
+        $expected = "{{{Titre}}}\n\nParagraphe avec note[[Note importante]].\n\n{{Sous-titre}}\n\n{{Gras}} avec note[[Autre note]].";
 
         $this->assertEquals($expected, MarkdownToSpipConverter::convert($markdown));
     }
@@ -215,7 +235,7 @@ class MarkdownToSpipConverterTest extends TestCase
     public function test_code_blocks_ignore_language_name(): void
     {
         $markdown = "```js\nconst x = 42;\n```";
-        $expected = "<code>\nconst x = 42;\n</code>";
+        $expected = "<cadre>\nconst x = 42;\n</cadre>";
 
         $this->assertEquals($expected, MarkdownToSpipConverter::convert($markdown));
     }
