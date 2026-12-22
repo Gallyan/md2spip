@@ -180,7 +180,7 @@ class MarkdownToSpipPageTest extends TestCase
     public function test_rate_limiter_blocks_excessive_requests(): void
     {
         for ($i = 0; $i < MarkdownToSpipPage::MAX_ATTEMPTS; $i++) {
-            RateLimiter::hit('markdown-convert:127.0.0.1', 60);
+            RateLimiter::increment('markdown-convert:127.0.0.1', 60);
         }
 
         Livewire::test(MarkdownToSpipPage::class)
@@ -196,7 +196,7 @@ class MarkdownToSpipPageTest extends TestCase
     public function test_rate_limited_conversion_is_retried_once_the_window_is_over(): void
     {
         for ($i = 0; $i < MarkdownToSpipPage::MAX_ATTEMPTS; $i++) {
-            RateLimiter::hit('markdown-convert:127.0.0.1', 60);
+            RateLimiter::increment('markdown-convert:127.0.0.1', 60);
         }
 
         $component = Livewire::test(MarkdownToSpipPage::class);

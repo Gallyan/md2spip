@@ -157,7 +157,7 @@ class MarkdownToSpipPage extends Component
             return false;
         }
 
-        RateLimiter::hit($key, 60);
+        RateLimiter::increment($key, 60);
 
         return true;
     }
